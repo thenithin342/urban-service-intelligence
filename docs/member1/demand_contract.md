@@ -58,17 +58,19 @@ without rounding; raw predictions are retained. All preprocessing fits inside
 training-only Spark pipelines. LR internal standardization is disabled so explicit
 scaling is a real ablation. WAPE is a ratio, null for zero total actual demand.
 Overlapping horizon errors are correlated; no confidence/significance claim is made.
+Annual evaluation uses weekly origins. Within a block the origin weekday is fixed,
+so horizon errors also reflect target weekday; they do not isolate pure lead-time effects.
 
 ## Artifacts
 
 - daily/: created_day date, borough string, complaint_type string, count_0 bigint;
   one verified day/eligible series, including ALL totals.
-- features/: origin/target dates, borough, ALL category, horizon int, nullable actual
+- features/: origin/target dates, borough, complaint_type (ALL or supported category), horizon int, nullable actual
   count, count/lag/trailing/calendar/baseline numeric features.
 - predictions/: forecast_origin date, target_date date, borough string,
   complaint_type string, horizon_days int, actual_count bigint, predicted_count
   double, raw_prediction double, model string, model_version string, fit_cutoff date,
-  split string. Grain: model/split/origin/borough/horizon.
+  split string. Grain: model/split/origin/borough/complaint_type/horizon.
 - future/: same schema for the selected model at the last observed origin;
   actual_count=null, split=future. These are historical-origin forecasts, not today.
 - metrics/, metrics_borough/, metrics_category/, metrics_horizon/, metrics_origins/:
