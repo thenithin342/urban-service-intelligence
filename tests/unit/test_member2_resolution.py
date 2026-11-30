@@ -117,6 +117,14 @@ def test_windowed_cohorts_preserve_population_and_final_seven_days():
                        ('2024-01-10', '2024-01-16')}
 
 
+def test_windowed_cohorts_empty_input_is_contract_shaped():
+    frame = _frame(n_days=2).iloc[0:0].copy()
+    out = res.cohort_predictions(frame, np.array([]), '2024-01-01', '2024-01-07', 'v', 30,
+                                 window_days=7)
+    assert out.empty
+    assert {"prediction_window_start", "expected_open_after_7d", "small_sample"} <= set(out)
+
+
 def test_models_fit_and_beat_prior_on_separable_synthetic_data():
     frame = res.add_features(_frame(), 7, 20.0, 0.6)
     s = res.chronological_split(frame, "2024-01-15", 0, 3)

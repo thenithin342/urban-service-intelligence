@@ -21,14 +21,11 @@ prototype. Advisory outputs only, NOT a municipal dispatch tool.
 - Member 1 Phases 5-8 (demand regression/forecasting, forecast feature handoff,
   measured Pandas/Spark benchmarks, final artifact audit): implemented. See
   `reports/member1/phases5_to_8_results.md` for measured results and verification.
-- Member 3 Phases 3-7 (Streamlit dashboard, output adapters and checks,
-  advisory priority score + backtest, CI, integration): implemented. The
-  dashboard renders Member 1 Phase 3 tables and Member 3 priorities from real
-  outputs; Member 1 forecast publication and Member 3 consumption are verified in the
-  dated integration report. Member 2 mining/closure panels require real outputs
-  to be regenerated in this checkout. See
-  `reports/member3/integration_report.md`, `docs/member3/priority_scoring.md`
-  and `docs/runbook_windows.md`.
+- Member 3 dashboard, output adapters/checks, advisory priorities, model handoff,
+  CI and integration are implemented and verified against real Member 1/2/3
+  contracts. The eight-page AppTest suite and the model-assisted current scoring
+  window are recorded in `reports/release/phase4-priorities.md` and
+  `reports/release/phase5-dashboard.md`.
 
 The Member 1 winter category study (799,439 records) and annual demand study
 (3,414,638 records, 366 days) have saved PASS audits. The annual study includes
@@ -37,8 +34,10 @@ These are historical-origin experiments, not forecasts for today.
 
 The all-member completion plan and phase acceptance gates are in
 [the end-to-end plan](docs/plans/2026-11-30-end-to-end-completion.md).
-Phase receipts are under `reports/release/`. A complete real-output team release
-is pending; fixture-aware CI alone does not prove that release gate.
+Phase receipts are under `reports/release/`. Phases 1-5 are complete and committed;
+Phase 6 records passing contract/app/focused gates plus a reproducible Windows
+Spark-suite stall that should be rerun on a clean CI worker before merge. The
+annual demand study remains separate from the coherent winter integration study.
 
 The latest Member 1 verification, fixes and known limits are recorded
 in `reports/member1/phases5_to_8_results.md`, including the follow-up bug fixes.

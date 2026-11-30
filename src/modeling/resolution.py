@@ -438,6 +438,13 @@ def cohort_predictions(test: pd.DataFrame, p: np.ndarray, window_start: str,
                                                  str(low.date()), str(end.date()),
                                                  model_version, min_n))
             end = low - pd.Timedelta(days=1)
+        if not chunks:
+            return pd.DataFrame(columns=[
+                "borough", "complaint_type", "n_complaints", "mean_closure_probability",
+                "expected_open_after_7d", "observed_closure_rate_7d",
+                "prediction_window_start", "prediction_window_end", "model_version",
+                "small_sample",
+            ])
         return pd.concat(chunks, ignore_index=True)
     frame = pd.DataFrame({
         "borough": test["borough_cohort"].to_numpy(),
