@@ -364,3 +364,61 @@ def test_override_prevents_double_counting_even_if_units_contain_all(tmp_path):
             os.environ.pop("USI_ROOT", None)
         else:
             os.environ["USI_ROOT"] = prev
+
+
+def test_incomplete_demand_horizon_is_rejected(tmp_path):
+    """A short or duplicate forecast horizon must not silently override demand."""
+    from scripts.run_member3_priorities import _model_inputs_at_root
+
+    rows = [{
+        "forecast_date": str(date(2024, 3, 1) + timedelta(days=h)),
+        "borough": "BRONX", "complaint_type": "Noise", "predicted_count": 10.0,
+        "training_cutoff": "2024-02-29", "model_version": "bad-v1",
+    } for h in range(6)]
+    contracts.write_table(pd.DataFrame(rows), tmp_path, "demand_forecast",
+                          {"producer": "test", "model_version": "bad-v1"})
+    import os
+    previous = os.environ.get("USI_ROOT")
+    os.environ["USI_ROOT"] = str(tmp_path)
+    try:
+        demand, _backlog, source, _backlog_source = _model_inputs_at_root(
+            "borough", date(2024, 2, 23), date(2024, 2, 29), 7
+        )
+        assert demand is None
+        assert source.startswith("observed: demand model rejected")
+    finally:
+        if previous is None:
+            os.environ.pop("USI_ROOT", None)
+        else:
+            os.environ["USI_ROOT"] = previous
+
+
+def test_closure_cohort_requires_exact_window_and_metadata(tmp_path):
+    """A closure cohort outside the scoring window must fall back to observed backlog."""
+    from scripts.run_member3_priorities import _model_inputs_at_root
+
+    rows = [{
+        "borough": "BRONX", "complaint_type": "Noise", "n_complaints": 10,
+        "mean_closure_probability": 0.5, "expected_open_after_7d": 5.0,
+        "observed_closure_rate_7d": 0.5, "prediction_window_start": "2024-02-16",
+        "prediction_window_end": "2024-02-22", "model_version": "closure-v2",
+    }]
+    contracts.write_table(
+        pd.DataFrame(rows), tmp_path, "closure_cohort_predictions",
+        {"producer": "test", "model_version": "closure-v2", "train_cutoff": "2024-02-01",
+         "closure_horizon_days": 7, "cohort_window_days": 7},
+    )
+    import os
+    previous = os.environ.get("USI_ROOT")
+    os.environ["USI_ROOT"] = str(tmp_path)
+    try:
+        _demand, backlog, _demand_source, source = _model_inputs_at_root(
+            "borough", date(2024, 2, 23), date(2024, 2, 29), 7
+        )
+        assert backlog is None
+        assert source.startswith("observed: closure model rejected")
+    finally:
+        if previous is None:
+            os.environ.pop("USI_ROOT", None)
+        else:
+            os.environ["USI_ROOT"] = previous

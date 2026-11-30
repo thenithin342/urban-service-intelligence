@@ -95,21 +95,44 @@ def _model_inputs_at_root(location_type: str, ws, we, window_days: int):
             & d["borough"].notna()
             & (d["complaint_type"] != "ALL")
         ]
-        if not d.empty:
+        expected_dates = {cutoff + timedelta(days=i) for i in range(window_days)}
+        grouped = d.groupby(["borough", "complaint_type"], dropna=False)
+        complete = []
+        for key, g in grouped:
+            dates = set(g["forecast_date"])
+            if dates == expected_dates and len(g) == window_days:
+                complete.append(g)
+        versions = d["model_version"].astype(str).unique()
+        cutoffs = d["training_cutoff"].unique()
+        if complete and len(versions) == 1 and len(cutoffs) == 1:
+            d = pd.concat(complete, ignore_index=True)
             demand = (
                 d.groupby(["borough", "complaint_type"], as_index=False)["predicted_count"].mean()
                 .rename(columns={"borough": "location", "predicted_count": "value"})
             )
             versions = ",".join(sorted(d["model_version"].astype(str).unique()))
             demand_src = f"member1 demand_forecast mean predicted_count (model_version {versions})"
+        elif not d.empty:
+            demand_src = ("observed: demand model rejected (each borough/category must have "
+                          f"exactly {window_days} dates, one model version and one cutoff)")
     cc = ad.load_contract("closure_cohort_predictions", allow_fixture=False)
     if cc.source == ad.REAL:
         b = cc.df.assign(
             pws=pd.to_datetime(cc.df["prediction_window_start"]).dt.date,
             pwe=pd.to_datetime(cc.df["prediction_window_end"]).dt.date,
         )
-        b = b[(b["pwe"] <= we) & (b["pws"] >= ws) & b["borough"].notna()]
-        if not b.empty:
+        meta = cc.meta
+        expected_horizon = int(meta.get("closure_horizon_days", -1))
+        expected_window = int(meta.get("cohort_window_days", -1))
+        train_cutoff = pd.to_datetime(meta.get("train_cutoff"), errors="coerce")
+        candidate_b = b[b["borough"].notna() & (b["complaint_type"] != "ALL")]
+        b = candidate_b[(candidate_b["pws"] == ws) & (candidate_b["pwe"] == we)]
+        valid = (expected_horizon == window_days and expected_window == window_days
+                 and pd.notna(train_cutoff) and train_cutoff.date() <= ws
+                 and not b.empty
+                 and not b.duplicated(["borough", "complaint_type"]).any()
+                 and b["model_version"].astype(str).nunique() == 1)
+        if valid:
             backlog = (
                 b.groupby(["borough", "complaint_type"], as_index=False)["expected_open_after_7d"]
                 .sum()
@@ -119,6 +142,9 @@ def _model_inputs_at_root(location_type: str, ws, we, window_days: int):
             backlog_src = (
                 f"member2 closure_cohort_predictions expected_open_after_7d (model_version {versions})"
             )
+        elif not candidate_b.empty:
+            backlog_src = ("observed: closure model rejected (exact seven-day cohort, mature "
+                           "cutoff, unique category rows and one model version required)")
     return demand, backlog, demand_src, backlog_src
 
 
