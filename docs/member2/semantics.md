@@ -1,6 +1,6 @@
 # Member 2 semantics: baskets, closure label, censoring, leakage
 
-Document version: `1.0.0` (2026-10-25). Owner: Member 2 (B).
+Document version: `2.0.0` (2026-11-30). Owner: Member 2 (B).
 Code: `src/mining/baskets.py`, `src/modeling/resolution.py`,
 `src/evaluation/quality_audit.py`. Output contracts: `docs/data_contracts.md`
 section 2.1-2.2 (frozen, not changed by Member 2).
@@ -106,3 +106,11 @@ before `created_at`.
   embargo 0 and states that limitation; the history run uses 7.
 - Future complaint information (counts after `t`, later statuses) is never
   used. Baselines are fitted on the training split only.
+
+The v2 closure study also applies the label embargo before validation, so the
+fitting labels used to select a model were available at validation start. The
+initial as-of fallback is a fixed 0.5, never a mean including validation labels.
+Published closure cohorts use disjoint H-day windows anchored at test end; the
+earliest window can be shorter. Full-test model metrics and cohort error comparisons
+remain separate. Cohort expected_open_after_7d means expected nonclosure at each
+complaint's age H, not unresolved complaints at one common scoring timestamp.

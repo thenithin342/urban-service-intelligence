@@ -19,7 +19,7 @@ import yaml
 
 PRODUCER = "member2"
 MODEL_VERSION_MINING = "member2-fpgrowth-v1"
-MODEL_VERSION_CLOSURE = "member2-closure-v1"
+MODEL_VERSION_CLOSURE = "member2-closure-v2"
 
 MEMBER2_DEFAULTS: dict[str, Any] = {
     # Input cleaned Parquet (relative to repo root unless absolute).

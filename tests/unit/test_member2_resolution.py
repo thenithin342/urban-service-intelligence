@@ -82,14 +82,39 @@ def test_asof_features_ignore_future_labels():
 
 
 def test_chronological_split_with_embargo():
-    frame = _frame()
-    s = res.chronological_split(frame, "2024-01-15", embargo_days=7, validation_days=3)
+    frame = _frame(n_days=40)
+    s = res.chronological_split(frame, "2024-02-01", embargo_days=7, validation_days=7)
     day = {k: pd.to_datetime(v["created_day"]) for k, v in s.items()}
-    assert day["train"].max() < pd.Timestamp("2024-01-08")
-    assert day["test"].min() == pd.Timestamp("2024-01-15")
-    assert day["validation"].min() == pd.Timestamp("2024-01-05")
-    assert len(s["fit"]) + len(s["validation"]) == len(s["train"])
+    assert day["train"].max() < pd.Timestamp("2024-01-25")
+    assert day["test"].min() == pd.Timestamp("2024-02-01")
+    assert day["validation"].min() == pd.Timestamp("2024-01-18")
+    assert day['fit'].max() + pd.Timedelta(days=7) < day['validation'].min()
     assert not set(s["train"]["unique_key"]) & set(s["test"]["unique_key"])
+
+
+def test_default_asof_features_ignore_validation_labels():
+    frame = _frame(n_days=40)
+    split = res.chronological_split(frame, '2024-02-01', 7, 7)
+    changed = frame.copy()
+    changed.loc[split['validation'].index, 'closed_within_7d'] ^= 1
+    base = res.add_features(frame, 7, 20.0)
+    other = res.add_features(changed, 7, 20.0)
+    columns = ['asof_category_rate', 'asof_agency_rate', 'asof_category_log_n']
+    pd.testing.assert_frame_equal(base.loc[split['fit'].index, columns],
+                                  other.loc[split['fit'].index, columns])
+
+
+def test_windowed_cohorts_preserve_population_and_final_seven_days():
+    frame = res.add_features(_frame(n_days=16), 7, 20.0, 0.5)
+    p = np.linspace(0.1, 0.9, len(frame))
+    out = res.cohort_predictions(frame, p, '2024-01-01', '2024-01-16', 'v', 30,
+                                 window_days=7)
+    assert out['n_complaints'].sum() == len(frame)
+    assert out['expected_open_after_7d'].sum() == pytest.approx((1 - p).sum())
+    windows = set(zip(out['prediction_window_start'].astype(str),
+                      out['prediction_window_end'].astype(str)))
+    assert windows == {('2024-01-01', '2024-01-02'), ('2024-01-03', '2024-01-09'),
+                       ('2024-01-10', '2024-01-16')}
 
 
 def test_models_fit_and_beat_prior_on_separable_synthetic_data():
