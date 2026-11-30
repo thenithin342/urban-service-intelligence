@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import numpy as np
 import pandas as pd
 import yaml
 
@@ -122,8 +123,8 @@ def _model_inputs_at_root(location_type: str, ws, we, window_days: int):
             pwe=pd.to_datetime(cc.df["prediction_window_end"]).dt.date,
         )
         meta = cc.meta
-        expected_horizon = int(meta.get("closure_horizon_days", -1))
-        expected_window = int(meta.get("cohort_window_days", -1))
+        expected_horizon = meta.get("closure_horizon_days")
+        expected_window = meta.get("cohort_window_days")
         train_cutoff = pd.to_datetime(meta.get("train_cutoff"), errors="coerce")
         candidate_b = b[b["borough"].notna() & (b["complaint_type"] != "ALL")]
         b = candidate_b[(candidate_b["pws"] == ws) & (candidate_b["pwe"] == we)]
@@ -131,7 +132,9 @@ def _model_inputs_at_root(location_type: str, ws, we, window_days: int):
                  and pd.notna(train_cutoff) and train_cutoff.date() <= ws
                  and not b.empty
                  and not b.duplicated(["borough", "complaint_type"]).any()
-                 and b["model_version"].astype(str).nunique() == 1)
+                 and b["model_version"].eq(meta.get("model_version")).all()
+                 and np.isfinite(b["expected_open_after_7d"]).all()
+                 and b["expected_open_after_7d"].between(0, b["n_complaints"]).all())
         if valid:
             backlog = (
                 b.groupby(["borough", "complaint_type"], as_index=False)["expected_open_after_7d"]
@@ -146,6 +149,62 @@ def _model_inputs_at_root(location_type: str, ws, we, window_days: int):
             backlog_src = ("observed: closure model rejected (exact seven-day cohort, mature "
                            "cutoff, unique category rows and one model version required)")
     return demand, backlog, demand_src, backlog_src
+
+
+def historical_model_inputs(root, location_type, first_day, last_day, window_days, step):
+    """Pair held-out forecasts and closure cohorts at the same historical cutoff."""
+    study = root / "artifacts/member1/demand_categories"
+    if location_type != "borough" or not (study / "model_manifest.json").is_file():
+        return {}
+    if not (study / "predictions" / "_SUCCESS").is_file():
+        return {}
+    try:
+        manifest = json.loads((study / "model_manifest.json").read_text(encoding="utf-8"))
+        model = manifest["selected_model"]
+        fit, = [f for f in manifest["fits"] if f["model"] == model and f["split"] == "test"]
+        # Test fits are trained through the validation end, when model selection is available.
+        ready = pd.Timestamp(fit["fit_cutoff"]).date()
+        if pd.isna(ready):
+            raise ValueError("missing test fit cutoff")
+        pred = pd.read_parquet(
+            study / "predictions",
+            columns=["forecast_origin", "target_date", "borough", "complaint_type", "horizon_days",
+                     "predicted_count", "model", "model_version", "fit_cutoff", "split"],
+        )
+        pred = pred[(pred["split"] == "test") & (pred["model"] == model)
+                    & pred["borough"].notna() & (pred["complaint_type"] != "ALL")].copy()
+        for col in ("forecast_origin", "target_date", "fit_cutoff"):
+            pred[col] = pd.to_datetime(pred[col]).dt.date
+        pred["predicted_count"] = pd.to_numeric(pred["predicted_count"], errors="raise")
+    except (KeyError, OSError, TypeError, ValueError) as exc:
+        print(f"WARNING: historical demand unavailable; keeping observed backtest: {exc}",
+              file=sys.stderr)
+        return {}
+    result = {}
+    for ws, we, ts, te in backtest.backtest_windows(first_day, last_day, window_days, step):
+        if we < ready:
+            continue
+        window = pred[(pred["forecast_origin"] == we) & pred["target_date"].between(ts, te)]
+        if (window.empty or not window["fit_cutoff"].eq(ready).all()
+                or window["model_version"].nunique() != 1):
+            continue
+        expected = set(range(1, window_days + 1))
+        complete = window.groupby(["borough", "complaint_type"]).filter(
+            lambda g: len(g) == window_days and set(g["horizon_days"]) == expected
+            and g["target_date"].nunique() == window_days
+            and all(d == we + timedelta(days=int(h))
+                    for d, h in zip(g["target_date"], g["horizon_days"], strict=True))
+            and np.isfinite(g["predicted_count"]).all() and g["predicted_count"].ge(0).all()
+        )
+        if complete.empty:
+            continue
+        _, closure, _, _ = _model_inputs(root, location_type, ws, we, window_days)
+        if closure is not None:
+            demand = (complete.groupby(["borough", "complaint_type"], as_index=False)
+                      ["predicted_count"].mean()
+                      .rename(columns={"borough": "location", "predicted_count": "value"}))
+            result[we] = demand, closure
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -216,11 +275,14 @@ def main(argv: list[str] | None = None) -> int:
     scored["window_end"] = we
     scored["scoring_version"] = sc.scoring_version
 
+    historical = historical_model_inputs(root, cfg["location_type"], first_day, last_day, wd, step)
     bt = backtest.run_backtest(
         created, delay, first_day, last_day, sc, list(cfg["backtest_k"]), step,
-        int(cfg["random_seed"]),
+        int(cfg["random_seed"]), model_inputs=historical,
     )
-    summary = backtest.summarize(bt)
+    matched = bt.loc[bt["method"] == "model_assisted", "window_end"].unique()
+    summary = backtest.summarize(bt[bt["method"] != "model_assisted"])
+    matched_summary = backtest.summarize(bt[bt["window_end"].isin(matched)])
     runtime = time.perf_counter() - t0
 
     coverage = {
@@ -261,8 +323,12 @@ def main(argv: list[str] | None = None) -> int:
         bt, root, "priority_backtest",
         {
             **common,
-            "demand_source": "observed (backtest always uses observed inputs)",
-            "backlog_source": "observed (backtest always uses observed inputs)",
+            "demand_source": "observed baselines; held-out Member 1 forecasts for model_assisted",
+            "backlog_source": "observed baselines; Member 2 age-seven nonclosure for model_assisted",
+            "model_assisted_window_ends": sorted(map(str, matched)),
+            "matched_summary": matched_summary.astype(object).where(
+                matched_summary.notna(), None
+            ).to_dict(orient="records"),
             "step_days": step,
             "k_values": list(cfg["backtest_k"]),
             "random_seed": int(cfg["random_seed"]),
@@ -290,6 +356,9 @@ def main(argv: list[str] | None = None) -> int:
     ))
     if not summary.empty:
         print(summary.to_string(index=False))
+    if not matched_summary.empty:
+        print("Matched model-assisted comparison", flush=True)
+        print(matched_summary.to_string(index=False))
     return 0
 
 

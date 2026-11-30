@@ -19,13 +19,13 @@ Ties in the true top-k are broken by location then complaint_type.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import date, timedelta
 
 import numpy as np
 import pandas as pd
 
-from src.prioritization.scoring import KEYS, ScoringConfig, score_window
+from src.prioritization.scoring import KEYS, ScoringConfig, apply_overrides, score_units, score_window
 
 METHODS = ("priority_score", "volume_only", "random")
 
@@ -84,6 +84,7 @@ def evaluate_window(
     cfg: ScoringConfig,
     ks: Sequence[int],
     seed: int,
+    overrides: tuple[pd.DataFrame, pd.DataFrame] | None = None,
 ) -> list[dict]:
     # Scoring sees only data before the cut-off (enforced inside score_window
     # and, defensively, by truncating the inputs here).
@@ -103,11 +104,21 @@ def evaluate_window(
         "volume_only": "window_count",
         "random": "random_score",
     }
+    if overrides is not None:
+        units, stats = apply_overrides(scored, *overrides)
+        if all(stats.values()):
+            modeled = score_units(units, cfg.weights)
+            df = df.merge(
+                modeled[[*KEYS, "priority_score"]].rename(
+                    columns={"priority_score": "model_assisted"}
+                ),
+                on=KEYS, validate="one_to_one",
+            )
+            scores["model_assisted"] = "model_assisted"
     truth = _order(df, "target_count")
     window_start = window_end - timedelta(days=cfg.window_days - 1)
     rows = []
-    for method in METHODS:
-        col = scores[method]
+    for method, col in scores.items():
         pred = _order(df, col)
         rho = spearman(df[col], df["target_count"])
         for k in ks:
@@ -138,12 +149,14 @@ def run_backtest(
     ks: Sequence[int],
     step_days: int,
     seed: int = 42,
+    model_inputs: Mapping[date, tuple[pd.DataFrame, pd.DataFrame]] | None = None,
 ) -> pd.DataFrame:
     rows: list[dict] = []
     for i, (_, we, ts, te) in enumerate(
         backtest_windows(first_day, last_day, cfg.window_days, step_days)
     ):
-        rows += evaluate_window(created, delay, we, ts, te, cfg, ks, seed + i)
+        overrides = model_inputs.get(we) if model_inputs is not None else None
+        rows += evaluate_window(created, delay, we, ts, te, cfg, ks, seed + i, overrides)
     cols = ["window_start", "window_end", "target_start", "target_end", "method", "k",
             "precision_at_k", "spearman", "n_units"]
     out = pd.DataFrame(rows, columns=cols)

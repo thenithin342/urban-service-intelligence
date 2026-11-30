@@ -30,11 +30,24 @@ and 0.0767. Volume-only is the natural future-volume baseline and winning here
 is expected; the advisory score intentionally adds backlog and delay rather than
 optimizing only for volume.
 
-The saved Member 1/Member 2 model artifacts provide one retrospective origin and
-do not include a complete post-origin target window inside the Dec-Feb history.
-Therefore the rolling evaluation is explicitly observed-only, not presented as
-a fabricated model-assisted accuracy result. The current score is model-assisted
-and its sources/cutoffs are recorded separately from the backtest.
+The follow-up run added two matched historical cutoffs, February 15 and 22.
+The target windows were February 16–22 and February 23–29. Both used a complete
+held-out seven-day Member 1 demand horizon for 15 borough/category series.
+Demand model selection and fitting used data through February 14. The Member 2
+closure model was available February 1 and supplied exact age-seven cohorts.
+The four methods shared the eligible units and next-window truth.
+
+| Method | Mean precision@10 | Mean precision@25 | Mean precision@50 | Mean Spearman |
+| --- | ---: | ---: | ---: | ---: |
+| Model-assisted | 0.45 | 0.58 | 0.56 | 0.6671 |
+| Observed priority | 0.50 | 0.58 | 0.60 | 0.6841 |
+| Observed volume | 0.90 | 0.90 | 0.90 | 0.9221 |
+| Random | 0.00 | 0.06 | 0.08 | 0.0078 |
+
+On these two windows, the volume baseline aligned most closely with future
+complaint volume. Two winter windows provide limited evidence about how the
+rankings generalize or affect service outcomes. The full 12-window observed
+comparison is preserved alongside the matched view.
 
 ## Verification
 
@@ -46,5 +59,6 @@ and its sources/cutoffs are recorded separately from the backtest.
 - Focused Ruff and `git diff --check` passed.
 
 Evidence: `artifacts/release/phase4-priorities.log`,
+`artifacts/release/model-assisted-priorities.log`,
 `artifacts/member3/priorities/tables/priority_scores`,
 `artifacts/member3/priorities/tables/priority_backtest`.
