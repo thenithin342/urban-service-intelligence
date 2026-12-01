@@ -34,10 +34,11 @@ These are historical-origin experiments, not forecasts for today.
 
 The all-member completion plan and phase acceptance gates are in
 [the end-to-end plan](docs/plans/2026-11-30-end-to-end-completion.md).
-Phase receipts are under `reports/release/`. Phases 1-5 are complete and committed;
-Phase 6 records passing contract/app/focused gates plus a reproducible Windows
-Spark-suite stall that should be rerun on a clean CI worker before merge. The
-annual demand study remains separate from the coherent winter integration study.
+The [final delivery review](reports/release/final-delivery.md) links the phase
+receipts. The winter priority backtest includes
+two matched model-assisted windows and the full 12-window observed comparison.
+The regression audit records the Linux CI result, local real-data checks and
+saved-model verification. The annual demand study is a separate experiment.
 
 The latest Member 1 verification, fixes and known limits are recorded
 in `reports/member1/phases5_to_8_results.md`, including the follow-up bug fixes.

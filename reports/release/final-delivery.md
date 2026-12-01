@@ -1,6 +1,6 @@
 # Final delivery review
 
-Date: 2026-11-30. Branch: `feature/final-demand-export`.
+Reviewed December 1, 2026, on `feature/final-demand-export`.
 
 ## Delivered phases
 
@@ -12,26 +12,37 @@ history. Annual demand experiments remain a separate 366-day study.
 The supplied `Urban_Service_Intelligence_Team11_ASBD_Mid_Report.pdf` is preserved
 as an untracked input and is not staged. `AGENTS.md`, progress handoffs and other
 local-only planning documents are ignored by Git. `main` was not merged.
+The [baseline audit](phase1-baseline.md) lists the winter metrics and annual
+forecast grain that the final submission should update from the mid-report.
 
 ## Evidence summary
 
 - Ten shared contracts validate as real and schema-correct.
+- Member 1 delivered category-level forecasts, the speedup chart and a separate
+  366-day demand study. The winter forecast contract supplies 147 forecast rows.
 - Member 2: real FP-Growth plus bounded Apriori parity, leakage-safe closure
   model selection, calibration, stability and window-compatible cohorts.
-- Member 3: 612 real priority units with validated Member 1 demand and Member 2
-  closure overrides; 12 observed rolling windows versus volume and random baselines.
+- Member 3 has 612 real priority units with validated Member 1 demand and Member 2
+  closure overrides. The backtest compares four methods on two matched windows
+  and retains the observed comparison over all 12 windows.
 - Dashboard: 91 AppTests pass over all eight pages and real/fixture/empty states.
-- Focused Member 2/3 and handoff tests pass; Ruff and whitespace checks pass.
+- All 157 tests in the local dashboard, demand contract, mining, handoff and
+  priority batch passed with real artifacts available. Ruff and whitespace
+  checks passed.
 
-## Release gate remaining
+The isolated winter rebuild matched all ten contract tables, including both
+matched backtest windows. Saved closure probabilities and demand metrics passed
+independent checks, and the retained Spark demand model reloaded successfully.
+Linux CI passed 289 tests on the backtest commit. The real 100,000-record sample
+ETL test passed locally, and all 17 Member 1 Spark cases passed across two
+Windows runs. The [regression audit](phase6-end-to-end.md) records the split
+verification and CI's artifact-dependent skips.
 
-The complete pytest invocation was attempted but the Spark-heavy batch stalled on
-the native Windows host after its initial 22% progress; the failure produced no
-assertion or traceback. One isolated Spark test passed in 24.74 seconds, and all
-native production runs completed. Before merging, rerun `python -m pytest -q` on a
-clean CI/Linux worker and confirm the full suite terminates. This is the only
-open verification gate; no accuracy, causal, staffing or current-date forecast
-claim is made.
+The matched volume baseline led at k = 10, 25 and 50.
+The two matched winter windows limit how broadly these results can be applied.
 
-Evidence is in `reports/release/phase1-baseline.md` through
-`phase6-end-to-end.md`, with generated logs under `artifacts/release/`.
+Phase receipts cover the [baseline](phase1-baseline.md),
+[mining](phase2-mining.md), [closure](phase3-closure.md),
+[priorities](phase4-priorities.md), [dashboard](phase5-dashboard.md) and
+[regression](phase6-end-to-end.md). Generated logs are under
+`artifacts/release/`, including `final-real-contract-tests.log`.
