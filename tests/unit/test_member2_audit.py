@@ -84,3 +84,7 @@ def test_member2_config_defaults_and_validation():
         member2_config({"member2": {"not_a_key": 1}})
     with pytest.raises(ValueError):
         member2_config({"member2": {"basket_granularity": "month"}})
+    assert member2_config({"member2": {"smoothing_alpha": 0}})["smoothing_alpha"] == 0
+    for invalid_alpha in (-1, float("nan"), float("inf")):
+        with pytest.raises(ValueError, match="smoothing_alpha must be finite and >= 0"):
+            member2_config({"member2": {"smoothing_alpha": invalid_alpha}})

@@ -259,7 +259,9 @@ def asof_rate(created_at: pd.Series, key: pd.Series, label: pd.Series,
         nk = np.searchsorted(tk[o], tk - h, side="right")
         n_hist[idx] = nk
         pos_hist[idx] = ck[nk]
-    rate = (pos_hist + alpha * g_rate) / (n_hist + alpha)
+    denominator = n_hist + alpha
+    rate = np.divide(pos_hist + alpha * g_rate, denominator,
+                     out=g_rate.copy(), where=denominator > 0)
     return (pd.Series(rate, index=created_at.index),
             pd.Series(n_hist, index=created_at.index))
 

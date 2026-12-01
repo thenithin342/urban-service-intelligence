@@ -98,7 +98,8 @@ before `created_at`.
   full 7-day outcome of `j` was observable at `t`. Using records closed
   before `t` but created less than `H` ago would bias the rate upward
   (only fast closures are visible yet), so they are not used. The rate is
-  Beta-smoothed toward the as-of global rate computed the same way.
+  Beta-smoothed toward the as-of global rate computed the same way. At zero
+  smoothing, groups without history use that global rate.
 - Chronological split: train on `created_day < train_cutoff -
   label_embargo_days`, test on `created_day >= train_cutoff`. With an
   embargo of `H` days every training label was knowable at the cutoff. The

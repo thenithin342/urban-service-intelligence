@@ -45,15 +45,16 @@ def test_feature_list_has_no_forbidden_columns():
 
 def test_asof_rate_uses_only_records_mature_before_prediction_time():
     t = pd.Series(pd.to_datetime(["2024-01-01 00:00:00", "2024-01-02 00:00:00",
-                                  "2024-01-08 00:00:00", "2024-01-09 00:00:01"]))
-    key = pd.Series(["A", "A", "A", "A"])
-    y = pd.Series([1, 0, 1, 1])
-    rate, n = res.asof_rate(t, key, y, horizon_days=7, alpha=0.0, fallback=0.5)
+                                  "2024-01-08 00:00:00", "2024-01-09 00:00:01",
+                                  "2024-01-09 00:00:01"]))
+    key = pd.Series(["A", "A", "A", "A", "B"])
+    y = pd.Series([1, 0, 1, 1, 0])
+    rate, n = res.asof_rate(t, key, y, horizon_days=7, alpha=0.0, fallback=0.25)
     # rec 2 (Jan 8 00:00) sees rec 0 (exactly 7 days earlier) only;
     # rec 3 (Jan 9 00:00:01) sees rec 0 and rec 1.
-    assert n.tolist() == [0, 0, 1, 2]
-    assert rate.iloc[2] == pytest.approx(1.0) and rate.iloc[3] == pytest.approx(0.5)
-    assert np.isnan(rate.iloc[0]) or rate.iloc[0] == pytest.approx(0.5)
+    # A new category uses the global as-of rate once any outcomes have matured.
+    assert n.tolist() == [0, 0, 1, 2, 0]
+    assert rate.tolist() == pytest.approx([0.25, 0.25, 1.0, 0.5, 0.5])
 
 
 def test_asof_rate_unit_independent_of_timestamp_resolution():
