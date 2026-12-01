@@ -32,15 +32,20 @@ snapshot; it is only used to reconstruct the state at `T`.
 
 | Component | Raw value (`*_value`) | Timestamp rule |
 | :--- | :--- | :--- |
-| demand | Observed: complaints created in the window / `window_days` (mean per day). If a real Member 1 `demand_forecast` exists (borough level, `training_cutoff <= window_end`): mean `predicted_count` over `[T, T + window_days)`. | created_day in window; forecast trained before T |
-| backlog | Observed: complaints created in the window that are still open at T, i.e. `closed_at` is null or its date is `>= T`. If real Member 2 `closure_cohort_predictions` exist for a prediction window inside the scoring window: `expected_open_after_7d`. | state at T; only the boolean "open at T" is used, never the later close time |
+| demand | Observed: complaints created in the window / `window_days` (mean per day). If a real Member 1 `demand_forecast` exists, every borough/category series must contain exactly the full horizon `[T, T + window_days)`, with one model version and one cutoff no later than the window end; then its mean `predicted_count` is used. | created_day in window; forecast trained before T |
+| backlog | Observed: complaints created in the window that are still open at T, i.e. `closed_at` is null or its date is `>= T`. A real Member 2 override is accepted only for the exact scoring window, with seven-day horizon/window metadata, a mature training cutoff, unique borough/category rows and one model version; its `expected_open_after_7d` is used. | age-seven expected nonclosure for the same cohort; this is not current unresolved backlog |
 | delay | Median `resolution_hours` of records closed before T (so created and closed before T), per unit. Null when fewer than `min_delay_records` (5) resolved records; optional `delay_lookback_days` restricts history. | `closed_at` date < T |
 
 The table meta records which source was used (`demand_source`,
 `backlog_source`, `delay_source`) and how many units used a model value
-(`demand_model_units`, `backlog_model_units`). Units without a model value
-keep the observed value. The backtest always uses observed inputs because
-model outputs exist for one snapshot only.
+(`demand_model_units`, `backlog_model_units`). Invalid or incomplete model
+contracts are rejected with an explicit observed-fallback reason; units without
+a model value keep the observed value. The current real run consumes both model
+overrides. The rolling backtest adds model-assisted rows where the category
+study's held-out demand predictions and the exact closure cohort are both
+available. Demand forecasts must have been selected and fitted by the scoring
+window end. The backtest uses the saved cohort probabilities and leaves out
+observed closure outcomes.
 
 The delay median is computed from a fixed resolution-hour histogram
 (`scoring.HOUR_EDGES`: 0, 0.5, 1, 2, 3, 4, 6, 8, 12, 18, 24, 36, 48, 72, 96,
@@ -96,9 +101,15 @@ data before `T_t`; the truth is complaints created in
 
 Methods on the same unit universe:
 
-- `priority_score`: the configured score.
+- `priority_score`: the configured score with observed inputs.
 - `volume_only`: complaints created in window `t` (last-window count).
 - `random`: uniform random scores, seed `random_seed + window index`.
+- `model_assisted`: the configured score with eligible model inputs and
+  observed fallback for unmatched units.
+
+The three baseline methods run on all observed windows. The dashboard also
+offers a matched comparison that restricts all four methods to the same
+historical windows, with identical target counts and eligible units.
 
 Metrics: `precision_at_k` = |method top-k intersect true top-k| / k
 (true top-k ties broken by location, complaint_type) for each k in

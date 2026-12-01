@@ -130,7 +130,18 @@ def test_dashboard_demand_and_priority_contracts_load_as_real():
         assert res.source == ad.REAL, f"{name} source expected real, got {res.source}"
         assert res.usable is True, f"{name} is not usable"
         assert res.problems == [], f"{name} reported problems: {res.problems}"
-        assert len(res.df) == expected_len, f"{name} expected {expected_len} rows, got {len(res.df)}"
+        baseline = res.df[res.df["method"] != "model_assisted"] if name == "priority_backtest" else res.df
+        assert len(baseline) == expected_len, f"{name} expected {expected_len} baseline rows"
+        if name == "priority_backtest":
+            modeled = res.df[res.df["method"] == "model_assisted"]
+            if "model_assisted_window_ends" in res.meta:
+                assert set(modeled["window_end"].astype(str)) == {"2024-02-15", "2024-02-22"}
+            for (window, k), group in res.df.groupby(["window_end", "k"]):
+                if "model_assisted" in set(group["method"]):
+                    assert set(group["method"]) == {
+                        "model_assisted", "priority_score", "volume_only", "random",
+                    }, (window, k)
+                    assert group["n_units"].nunique() == 1
 
 
 def test_synthetic_demand_to_priority_handoff_and_override(tmp_path):
@@ -364,3 +375,114 @@ def test_override_prevents_double_counting_even_if_units_contain_all(tmp_path):
             os.environ.pop("USI_ROOT", None)
         else:
             os.environ["USI_ROOT"] = prev
+
+
+def test_incomplete_demand_horizon_is_rejected(tmp_path):
+    """A short or duplicate forecast horizon must not silently override demand."""
+    from scripts.run_member3_priorities import _model_inputs_at_root
+
+    rows = [{
+        "forecast_date": str(date(2024, 3, 1) + timedelta(days=h)),
+        "borough": "BRONX", "complaint_type": "Noise", "predicted_count": 10.0,
+        "training_cutoff": "2024-02-29", "model_version": "bad-v1",
+    } for h in range(6)]
+    contracts.write_table(pd.DataFrame(rows), tmp_path, "demand_forecast",
+                          {"producer": "test", "model_version": "bad-v1"})
+    import os
+    previous = os.environ.get("USI_ROOT")
+    os.environ["USI_ROOT"] = str(tmp_path)
+    try:
+        demand, _backlog, source, _backlog_source = _model_inputs_at_root(
+            "borough", date(2024, 2, 23), date(2024, 2, 29), 7
+        )
+        assert demand is None
+        assert source.startswith("observed: demand model rejected")
+    finally:
+        if previous is None:
+            os.environ.pop("USI_ROOT", None)
+        else:
+            os.environ["USI_ROOT"] = previous
+
+
+def test_closure_cohort_requires_exact_window_and_metadata(tmp_path):
+    """A closure cohort outside the scoring window must fall back to observed backlog."""
+    from scripts.run_member3_priorities import _model_inputs_at_root
+
+    rows = [{
+        "borough": "BRONX", "complaint_type": "Noise", "n_complaints": 10,
+        "mean_closure_probability": 0.5, "expected_open_after_7d": 5.0,
+        "observed_closure_rate_7d": 0.5, "prediction_window_start": "2024-02-16",
+        "prediction_window_end": "2024-02-22", "model_version": "closure-v2",
+    }]
+    contracts.write_table(
+        pd.DataFrame(rows), tmp_path, "closure_cohort_predictions",
+        {"producer": "test", "model_version": "closure-v2", "train_cutoff": "2024-02-01",
+         "closure_horizon_days": 7, "cohort_window_days": 7},
+    )
+    import os
+    previous = os.environ.get("USI_ROOT")
+    os.environ["USI_ROOT"] = str(tmp_path)
+    try:
+        _demand, backlog, _demand_source, source = _model_inputs_at_root(
+            "borough", date(2024, 2, 23), date(2024, 2, 29), 7
+        )
+        assert backlog is None
+        assert source.startswith("observed: closure model rejected")
+    finally:
+        if previous is None:
+            os.environ.pop("USI_ROOT", None)
+        else:
+            os.environ["USI_ROOT"] = previous
+
+
+def test_historical_handoff_rejects_future_fit_and_incomplete_horizon(tmp_path):
+    import json
+
+    from scripts.run_member3_priorities import historical_model_inputs
+
+    study = tmp_path / "artifacts/member1/demand_categories"
+    (study / "predictions").mkdir(parents=True)
+    (study / "predictions/_SUCCESS").touch()
+    (study / "model_manifest.json").write_text(json.dumps({
+        "selected_model": "baseline",
+        "fits": [{"model": "baseline", "split": "test", "fit_cutoff": "2024-02-14"}],
+    }), encoding="utf-8")
+    origins = [date(2024, 2, d) for d in (8, 15, 22)]
+    forecasts = pd.DataFrame([
+        {"forecast_origin": origin, "target_date": origin + timedelta(days=h),
+         "borough": "BRONX", "complaint_type": "Noise", "horizon_days": h,
+         "predicted_count": float(h), "model": "baseline", "model_version": "v1",
+         "fit_cutoff": date(2024, 2, 14), "split": "test"}
+        for origin in origins for h in range(1, 7 if origin == origins[-1] else 8)
+    ])
+    forecasts.to_parquet(study / "predictions/part-0.parquet", index=False)
+    contracts.write_table(pd.DataFrame([
+        {"borough": "BRONX", "complaint_type": "Noise", "n_complaints": 10,
+         "mean_closure_probability": 0.5, "expected_open_after_7d": 5.0,
+         "observed_closure_rate_7d": 0.0,
+         "prediction_window_start": origin - timedelta(days=6),
+         "prediction_window_end": origin, "model_version": "closure-v2"}
+        for origin in origins
+    ]), tmp_path, "closure_cohort_predictions", {
+        "producer": "test", "model_version": "closure-v2", "train_cutoff": "2024-02-01",
+        "closure_horizon_days": 7, "cohort_window_days": 7,
+    })
+    result = historical_model_inputs(tmp_path, "borough", date(2024, 2, 2),
+                                     date(2024, 2, 29), 7, 7)
+    assert list(result) == [origins[1]]
+    demand, closure = result[origins[1]]
+    assert demand["value"].tolist() == [4.0]
+    assert closure["value"].tolist() == [5.0]
+
+
+def test_unreadable_historical_manifest_keeps_observed_backtest(tmp_path, capsys):
+    from scripts.run_member3_priorities import historical_model_inputs
+
+    study = tmp_path / "artifacts/member1/demand_categories"
+    (study / "predictions").mkdir(parents=True)
+    (study / "predictions/_SUCCESS").touch()
+    (study / "model_manifest.json").write_text("{ broken", encoding="utf-8")
+    assert historical_model_inputs(
+        tmp_path, "borough", date(2024, 2, 2), date(2024, 2, 29), 7, 7
+    ) == {}
+    assert "keeping observed backtest" in capsys.readouterr().err

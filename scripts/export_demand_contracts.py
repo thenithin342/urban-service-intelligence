@@ -34,7 +34,7 @@ if str(ROOT) not in sys.path:
 import pandas as pd
 
 from src.ingestion.downloader import sha256_file
-from src.modeling.demand import load_demand_config
+from src.modeling import demand
 from src.utils import contracts
 
 VALID_BOROUGHS = frozenset(
@@ -64,8 +64,7 @@ def validate_study_provenance(cfg: dict[str, Any], root: Path) -> dict[str, Any]
             f"source provenance mismatch: expected {source_hash}, recorded {recorded_source_hash}"
         )
 
-    producer_path = root / "src/modeling/demand.py"
-    current_producer_hash = sha256_file(producer_path)
+    current_producer_hash = sha256_file(demand.__file__)
     recorded_producer_hash = model_manifest.get("producer_sha256")
     if recorded_producer_hash != current_producer_hash:
         raise ValueError(
@@ -390,7 +389,7 @@ def export_demand_contracts(
     dry_run: bool = False,
 ) -> dict[str, Any]:
     """Execute demand contracts export for the specified configuration."""
-    cfg = load_demand_config(config_path)
+    cfg = demand.load_demand_config(config_path)
     model_manifest = validate_study_provenance(cfg, root)
     model_dir = root / cfg["output_dir"]
 
@@ -448,7 +447,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--root",
         default=str(ROOT),
-        help="Repository root directory (default: repo root)",
+        help="Root for relative data paths and published contracts (default: repo root)",
     )
     parser.add_argument(
         "--dry-run",

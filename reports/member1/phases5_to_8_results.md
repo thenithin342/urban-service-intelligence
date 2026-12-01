@@ -196,19 +196,21 @@ small-sample sensitivity, not a definitive ranking.
 
 | Model | Validation MAE | Validation WAPE | Test MAE | Test WAPE |
 | --- | ---: | ---: | ---: | ---: |
-| seasonal_naive | 107.9345 | 0.075899 | 137.5212 | 0.101573 |
-| weekday_mean   | 157.2329 | 0.110565 | 111.4008 | 0.082280 |
-| lr_scaled      | 116.0452 | 0.081602 | 167.0205 | 0.123361 |
-| lr_unscaled    | 125.3931 | 0.088175 | 156.7350 | 0.115764 |
-| random_forest  | 204.7487 | 0.143978 | 129.4891 | 0.095640 |
-| gbt            | 215.7935 | 0.151744 | 154.3003 | 0.113966 |
+| seasonal_naive | 54.7236 | 0.098325 | 72.7181 | 0.135812 |
+| weekday_mean   | 89.3818 | 0.160598 | 54.1497 | 0.101133 |
+| lr_scaled      | 108.8703 | 0.195614 | 61.1943 | 0.114290 |
+| lr_unscaled    | 108.8275 | 0.195537 | 61.2265 | 0.114350 |
+| random_forest  | 92.2193 | 0.165696 | 71.6141 | 0.133750 |
+| gbt            | 97.9062 | 0.175914 | 87.0277 | 0.162537 |
 
 Errors are pooled over all 21 series and horizons 1-7. Best validation MLlib:
-lr_scaled (retained as a Spark PipelineModel artifact). Per-series errors are in
-metrics_category/. Independent category audit passed: 14,994 held-out prediction
-rows, 42 future rows, 6 borough-total handoff rows, 5 metric tables reconciled,
-and the retained lr_scaled artifact reloaded and verified. Two runs produced
+random_forest (retained as a Spark PipelineModel artifact). Per-category errors
+are in metrics_category/; per-series errors are in metrics_borough/.
+Independent category audit passed: 14,994 held-out prediction rows, 147 future
+rows, 21 borough/category handoff rows, 5 metric tables reconciled, and the
+retained random_forest artifact reloaded and verified. Two runs produced
 identical aggregate MAE/RMSE/WAPE (maximum absolute difference 0.0).
+These values supersede the incorrect continuation table previously recorded here.
 
 ### Speedup/slowdown chart
 
@@ -232,7 +234,10 @@ year). Acquisition snapshot: 2026-10-25 UTC. Daily checkpoints and per-day SHA-2
 hashes verified the complete calendar before training. No missing days.
 
 Training labels through 2024-06-30; validation Jul-Aug 2024; test Sep-Nov 2024.
-Weekly evaluation origins reduce overlapping errors. Borough totals only (six series).
+Weekly evaluation origins avoid overlapping seven-day target windows within each block.
+The study has 21 series: six borough totals and 15 supported borough/category pairs.
+The overall errors below pool these overlapping ALL/category populations; they are
+not errors for unique citywide complaints or for borough totals alone.
 
 | Model | Validation MAE | Validation WAPE | Test MAE | Test WAPE |
 | --- | ---: | ---: | ---: | ---: |
@@ -284,6 +289,6 @@ Annual or multi-season accuracy claims are not made from this study.
 .\.venv\Scripts\python.exe -m ruff check src scripts tests dashboard
 ```
 
-Evidence for this section: artifacts/member1/demand (winter category),
+Evidence for this section: artifacts/member1/demand_categories (winter category),
 artifacts/member1/demand_multiseason (annual), artifacts/member1/expansion/ (all run
 logs). Generated data and models are not committed.

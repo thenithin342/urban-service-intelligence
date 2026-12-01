@@ -259,13 +259,15 @@ def asof_rate(created_at: pd.Series, key: pd.Series, label: pd.Series,
         nk = np.searchsorted(tk[o], tk - h, side="right")
         n_hist[idx] = nk
         pos_hist[idx] = ck[nk]
-    rate = (pos_hist + alpha * g_rate) / (n_hist + alpha)
+    denominator = n_hist + alpha
+    rate = np.divide(pos_hist + alpha * g_rate, denominator,
+                     out=g_rate.copy(), where=denominator > 0)
     return (pd.Series(rate, index=created_at.index),
             pd.Series(n_hist, index=created_at.index))
 
 
 def add_features(frame: pd.DataFrame, horizon_days: int, alpha: float,
-                 fallback: float) -> pd.DataFrame:
+                 fallback: float = 0.5) -> pd.DataFrame:
     """Creation-time features plus strictly historical (as-of) rates.
 
     ``frame`` must hold every eligible labelled record (all splits), so the
@@ -314,7 +316,8 @@ def chronological_split(frame: pd.DataFrame, cutoff: str, embargo_days: int,
                         ) -> dict[str, pd.DataFrame]:
     """train: created_day < cutoff - embargo; test: cutoff <= created_day [<= test_end].
 
-    ``fit`` / ``validation`` split train at its last ``validation_days`` days.
+    Validation is the last ``validation_days`` of train. Fit ends another
+    ``embargo_days`` before validation so its labels are already mature.
     """
     day = pd.to_datetime(frame["created_day"])
     c = pd.Timestamp(cutoff)
@@ -325,7 +328,7 @@ def chronological_split(frame: pd.DataFrame, cutoff: str, embargo_days: int,
         test_mask &= day <= pd.Timestamp(test_end)
     return {
         "train": frame[day < train_end],
-        "fit": frame[day < val_start],
+        "fit": frame[day < val_start - pd.Timedelta(days=embargo_days)],
         "validation": frame[(day >= val_start) & (day < train_end)],
         "test": frame[test_mask],
     }
@@ -415,13 +418,36 @@ def make_model(name: str, alpha: float, seed: int) -> RateModel | SklearnModel:
 
 
 def cohort_predictions(test: pd.DataFrame, p: np.ndarray, window_start: str,
-                       window_end: str, model_version: str, min_n: int) -> pd.DataFrame:
+                       window_end: str, model_version: str, min_n: int,
+                       window_days: int | None = None) -> pd.DataFrame:
     """Contract ``closure_cohort_predictions`` (borough x complaint_type).
 
     ``expected_open_after_7d`` = sum(1 - p); ``observed_*`` use the mature
     labels of the same records (all test records are label-eligible).
     Additive columns: ``observed_open_after_7d``, ``small_sample``.
     """
+    if window_days is not None:
+        if window_days < 1:
+            raise ValueError('window_days must be positive')
+        day = pd.to_datetime(test['created_day'])
+        start, end = pd.Timestamp(window_start), pd.Timestamp(window_end)
+        chunks = []
+        while end >= start:
+            low = max(start, end - pd.Timedelta(days=window_days - 1))
+            mask = ((day >= low) & (day <= end)).to_numpy()
+            if mask.any():
+                chunks.append(cohort_predictions(test.loc[mask], np.asarray(p)[mask],
+                                                 str(low.date()), str(end.date()),
+                                                 model_version, min_n))
+            end = low - pd.Timedelta(days=1)
+        if not chunks:
+            return pd.DataFrame(columns=[
+                "borough", "complaint_type", "n_complaints", "mean_closure_probability",
+                "expected_open_after_7d", "observed_closure_rate_7d",
+                "prediction_window_start", "prediction_window_end", "model_version",
+                "small_sample",
+            ])
+        return pd.concat(chunks, ignore_index=True)
     frame = pd.DataFrame({
         "borough": test["borough_cohort"].to_numpy(),
         "complaint_type": test["complaint_type"].to_numpy(),

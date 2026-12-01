@@ -34,6 +34,9 @@ pip install -r requirements.txt
 Outputs: `data/raw/nyc311_sample.csv`, `data/manifests/manifest_sample.json`,
 `data/processed/nyc311_clean/` (Parquet, `_SUCCESS`),
 `data/processed/etl_quality.json`.
+ETL checks the downloaded CSV against its manifest and preserves its UTC
+acquisition date on replay. Pass `--snapshot-date YYYY-MM-DD` when supplying
+an explicit observation date.
 
 ## 3. Member 1 analytics (Phase 3 tables used by the dashboard)
 
@@ -55,29 +58,42 @@ Ready when `data/processed/member1_history/_SUCCESS` and
 `artifacts/member1/phase4/etl_quality.json` exist. Run the two steps
 sequentially; downloads resume verified daily checkpoints.
 
-## 5. Member 2 mining and resolution (when available)
-
-Being written by Member 2; until they exist the dashboard shows the labelled
-contract fixtures for these panels.
+Generate a separate analytics bundle for the historical cross-member audit.
+This keeps the sample analytics from step 3 available to the dashboard.
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/run_member2_mining.py --config configs/sample.yaml
-.\.venv\Scripts\python.exe scripts/run_member2_resolution.py --config configs/sample.yaml
+.\.venv\Scripts\python.exe scripts/run_member1_analytics.py --config configs/sample.yaml --input data/processed/member1_history --outdir artifacts/member1/history_analytics --ingestion-manifest data/raw/member1_history/manifest.json
+```
+
+## 5. Winter demand, mining and closure contracts
+
+Run these after the historical ETL. Member 3's historical comparison uses the
+category study's held-out predictions alongside the exported forecast contract.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/build_features.py --config configs/demand_categories.yaml
+.\.venv\Scripts\python.exe scripts/train_models.py --config configs/demand_categories.yaml
+.\.venv\Scripts\python.exe scripts/export_demand_contracts.py --config configs/demand_categories.yaml
+.\.venv\Scripts\python.exe scripts/run_member2_mining.py --config configs/history.yaml
+.\.venv\Scripts\python.exe scripts/run_member2_resolution.py --config configs/history.yaml
+.\.venv\Scripts\python.exe scripts/run_member2_audit.py --config configs/history.yaml --member1-tables artifacts/member1/history_analytics/tables
+.\.venv\Scripts\python.exe scripts/run_member2_evaluation.py --config configs/history.yaml
 ```
 
 Expected outputs (contract `docs/data_contracts.md`):
 `artifacts/member2/mining/tables/{pattern_rules,frequent_itemsets,threshold_experiments}`,
 `artifacts/member2/resolution/tables/{resolution_summary,model_comparison}`,
 `artifacts/member2/resolution/predictions/closure_cohorts`, each with a sibling
-`.meta.json`. Member 1 demand forecasts
-(`artifacts/member1/forecasts/tables/{demand_forecast,demand_metrics}`) are
-pending likewise.
+`.meta.json`. The demand contracts are
+`artifacts/member1/forecasts/tables/{demand_forecast,demand_metrics}`.
+Set `--root` to publish under an isolated data directory. The exporter checks
+the saved producer hash against the demand module in the running checkout.
 
 ## 6. Member 3 priorities
 
 ```powershell
 # Borough level over the 3-month history (recommended)
-.\.venv\Scripts\python.exe scripts/run_member3_priorities.py --config configs/sample.yaml --input data/processed/member1_history
+.\.venv\Scripts\python.exe scripts/run_member3_priorities.py --input data/processed/member1_history
 # Sample only (12 days: use a 3-day window so the backtest has windows)
 .\.venv\Scripts\python.exe scripts/run_member3_priorities.py --config configs/sample.yaml --window-days 3 --step-days 3
 # ZIP level
@@ -88,6 +104,9 @@ Each run overwrites `artifacts/member3/priorities/tables/{priority_scores,priori
 (plus `.meta.json`). If real Member 1 forecasts or Member 2 closure cohorts are
 present they replace the observed demand/backlog inputs (borough level); the
 meta states which source was used.
+The borough backtest adds a matched model-assisted comparison when both
+historical inputs are available for the same window. The dashboard also shows
+the full observed comparison.
 
 ## 7. Output checks
 
@@ -119,7 +138,7 @@ FIXTURE (synthetic, not results) or MISSING. Point it at another tree with
 ## 9. Tests
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q                       # full suite (Spark tests are slow)
+.\.venv\Scripts\python.exe -u -m pytest -vv -s -rs            # full suite with live Spark progress
 .\.venv\Scripts\python.exe -m pytest -q tests/app             # dashboard adapters + AppTest smoke
 .\.venv\Scripts\python.exe -m pytest -q tests/unit/test_member3_priority.py tests/integration/test_member3_priority_spark.py
 ```

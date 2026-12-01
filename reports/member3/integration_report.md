@@ -8,6 +8,10 @@ dependencies were added.
 Every number below comes from a command executed on that date. Counts are
 reported-complaint frequency, not per-capita rates.
 
+For the later real-artifact integration, see the
+[priority backtest](../release/phase4-priorities.md) and
+[dashboard audit](../release/phase5-dashboard.md).
+
 ## 1. Data used
 
 | Dataset | Path | Records | Coverage |

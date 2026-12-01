@@ -117,6 +117,16 @@ if ui.source_badge(pb):
     ks = sorted(bt["k"].unique().tolist())
     k = st.selectbox("k", ks, index=0, key="pr_k")
     sub = bt[bt["k"] == k]
+    matched = sub.loc[sub["method"] == "model_assisted", "window_end"]
+    if not matched.empty:
+        comparison = st.radio(
+            "Comparison", ["Matched model comparison", "All observed windows"], horizontal=True
+        )
+        if comparison == "Matched model comparison":
+            sub = sub[sub["window_end"].isin(matched)]
+            st.caption("The model uses expected nonclosure at age seven as its backlog proxy.")
+        else:
+            sub = sub[sub["method"] != "model_assisted"]
     summary = (
         sub.groupby("method", as_index=False)
         .agg(windows=("precision_at_k", "size"), mean_precision_at_k=("precision_at_k", "mean"),

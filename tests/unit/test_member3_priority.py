@@ -307,3 +307,20 @@ def test_summarize_means():
     assert s.loc[0, "mean_precision_at_k"] == 0.5
     assert s.loc[0, "mean_spearman"] == 0.5
     assert s.loc[0, "windows"] == 2
+
+
+def test_model_backtest_uses_the_same_target_and_unit_universe():
+    rows = [(_t(day), None, location, "x")
+            for day, a, b in [(0, 5, 1), (1, 1, 5)]
+            for location, count in [("A", a), ("B", b)] for _ in range(count)]
+    agg = aggregate.aggregate_pandas(_records(rows))
+    cfg = ScoringConfig(window_days=1, weights={"demand": 1.0, "backlog": 0.0, "delay": 0.0})
+    values = pd.DataFrame({"location": ["B"], "complaint_type": ["x"], "value": [9.0]})
+    out = backtest.run_backtest(
+        agg["created"], agg["delay"], D0, D0 + timedelta(days=1), cfg, [1], 1,
+        model_inputs={D0: (values, values)},
+    ).set_index("method")
+    assert set(out.index) == {*backtest.METHODS, "model_assisted"}
+    assert out["n_units"].tolist() == [2] * 4
+    assert out.loc["model_assisted", "precision_at_k"] == 1.0
+    assert out.loc["priority_score", "precision_at_k"] == 0.0

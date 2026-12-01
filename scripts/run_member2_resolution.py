@@ -138,8 +138,8 @@ def main(argv: list[str] | None = None) -> int:
             if raw_splits[name].empty or raw_splits[name]["closed_within_7d"].nunique() < 2:
                 print(f"[member2] BLOCKER: split '{name}' empty or single-class", flush=True)
                 return 3
-        prior = float(raw_splits["train"]["closed_within_7d"].mean())
-        feats = res.add_features(frame, H, alpha, prior)
+        # A fixed prior cannot reveal validation labels to the earliest fitting rows.
+        feats = res.add_features(frame, H, alpha)
         res.assert_no_leakage(res.FEATURE_COLUMNS)
         splits = {k: feats.loc[v.index] for k, v in raw_splits.items()}
 
@@ -190,8 +190,10 @@ def main(argv: list[str] | None = None) -> int:
             "validation_window": [val_start, val_end],
             "test_window": [test_start, test_end],
             "selected_model": selected,
-            "selection_rule": "lowest validation Brier (models fitted on train minus the "
-                              "validation tail); selected model refitted on full train",
+            "selection_rule": "lowest validation Brier with label embargo before both "
+                              "validation and test; selected model refitted on full train",
+            "asof_fallback": 0.5,
+            "fit_window": list(_dates(splits['fit'])),
             "features": res.FEATURE_COLUMNS,
             "pr_auc_definition": "average precision (sklearn)",
             "threshold": 0.5,
@@ -202,12 +204,15 @@ def main(argv: list[str] | None = None) -> int:
         test = test_x
         p_sel = preds[selected]
         cohorts = res.cohort_predictions(test, p_sel, test_start, test_end,
-                                         MODEL_VERSION_CLOSURE, m2["min_cohort_n"])
+                                         MODEL_VERSION_CLOSURE, m2["min_cohort_n"], window_days=H)
         contracts.write_table(cohorts, root, "closure_cohort_predictions", {
             "producer": PRODUCER, "model_version": MODEL_VERSION_CLOSURE,
             "model": selected, "coverage_start": test_start, "coverage_end": test_end,
             "train_cutoff": m2["train_cutoff"], "min_cohort_n": m2["min_cohort_n"],
-            "note": "expected_open_after_7d = sum(1 - p) over test-window complaints; "
+            "closure_horizon_days": H, "cohort_window_days": H,
+            "window_alignment": "nonoverlapping, anchored at test end; first window may be partial",
+            "note": "expected_open_after_7d = sum(1 - p) over each complaint cohort; "
+                    f"expected nonclosure at complaint age {H} days, not current backlog; "
                     "observed_* from mature labels of the same complaints",
         })
 
@@ -286,6 +291,11 @@ def main(argv: list[str] | None = None) -> int:
             "max_train_day_before_min_test_day": train_end < test_start,
             "embargo_gap_days": (date.fromisoformat(test_start)
                                  - date.fromisoformat(train_end)).days - 1,
+            "validation_embargo_gap_days": (date.fromisoformat(val_start)
+                                             - date.fromisoformat(_dates(splits['fit'])[1])).days - 1,
+            "fit_labels_mature_before_validation": (
+                pd.to_datetime(splits['fit']['created_at']).max() + pd.Timedelta(days=H)
+                < pd.Timestamp(val_start)),
         }
         test_metrics = comp[comp["split"] == "test"].set_index("model")
         metrics = {
@@ -334,7 +344,8 @@ def main(argv: list[str] | None = None) -> int:
         print(show.to_string(index=False), flush=True)
         print(f"[member2] selected={selected} leakage={leakage}", flush=True)
         ok = (not leakage["forbidden_in_features"] and leakage["train_test_key_overlap"] == 0
-              and leakage["max_train_day_before_min_test_day"])
+              and leakage["max_train_day_before_min_test_day"]
+              and (m2['label_embargo_days'] == 0 or leakage['fit_labels_mature_before_validation']))
         return 0 if ok else 1
     finally:
         spark.stop()

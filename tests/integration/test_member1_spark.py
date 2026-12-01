@@ -147,7 +147,13 @@ def spark():
 
 @pytest.fixture(scope="module")
 def fixture_df(spark):
-    return spark.createDataFrame(_rows(), schema=SCHEMA)
+    frame = spark.createDataFrame(_rows(), schema=SCHEMA).cache()
+    try:
+        # Materialize the shared Python input before the repeated Spark ML fits.
+        frame.count()
+        yield frame
+    finally:
+        frame.unpersist()
 
 
 def _pandas() -> pd.DataFrame:

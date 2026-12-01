@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -19,7 +20,7 @@ import yaml
 
 PRODUCER = "member2"
 MODEL_VERSION_MINING = "member2-fpgrowth-v1"
-MODEL_VERSION_CLOSURE = "member2-closure-v1"
+MODEL_VERSION_CLOSURE = "member2-closure-v2"
 
 MEMBER2_DEFAULTS: dict[str, Any] = {
     # Input cleaned Parquet (relative to repo root unless absolute).
@@ -77,6 +78,8 @@ def member2_config(cfg: dict[str, Any]) -> dict[str, Any]:
     for key in ("min_support", "min_confidence", "secondary_min_support",
                 "secondary_min_confidence", "smoothing_alpha"):
         out[key] = float(out[key])
+    if not math.isfinite(out["smoothing_alpha"]) or out["smoothing_alpha"] < 0:
+        raise ValueError("member2.smoothing_alpha must be finite and >= 0")
     for key in ("support_grid", "confidence_grid", "secondary_support_grid"):
         out[key] = sorted(float(v) for v in out[key])
         if not out[key] or any(not 0 < v <= 1 for v in out[key]):
