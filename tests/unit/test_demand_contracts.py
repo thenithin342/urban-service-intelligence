@@ -196,12 +196,6 @@ def test_provenance_validation_rejects_producer_drift(tmp_path: Path):
     manifest.write_text("{}", encoding="utf-8")
     from src.ingestion.downloader import sha256_file
 
-    # Create dummy producer file in tmp_path
-    producer_dir = tmp_path / "src" / "modeling"
-    producer_dir.mkdir(parents=True)
-    producer_file = producer_dir / "demand.py"
-    producer_file.write_text("# dummy producer\n", encoding="utf-8")
-
     out_dir = tmp_path / "fake_output"
     out_dir.mkdir(parents=True)
     model_manifest = {
@@ -736,16 +730,13 @@ def test_export_demand_contracts_with_synthetic_fixture(tmp_path: Path):
 
     from src.ingestion.downloader import sha256_file
 
-    # 1. Source manifest and dummy producer
+    # 1. Source manifest in a data-only output root
     src_manifest = tmp_path / "data" / "raw" / "manifest.json"
     src_manifest.parent.mkdir(parents=True)
     src_manifest.write_text(json.dumps({"complete": True, "start": "2023-12-01", "end": "2024-02-29"}), encoding="utf-8")
     src_hash = sha256_file(src_manifest)
 
-    prod_file = tmp_path / "src" / "modeling" / "demand.py"
-    prod_file.parent.mkdir(parents=True)
-    prod_file.write_text("# dummy producer\n", encoding="utf-8")
-    prod_hash = sha256_file(prod_file)
+    prod_hash = sha256_file(ROOT / "src/modeling/demand.py")
 
     # 2. Synthetic future table: 6 boroughs (ALL + 3 categories for the 5 main boroughs) x 7 horizons = 147 rows
     out_dir = tmp_path / "artifacts" / "member1" / "demand_synth"

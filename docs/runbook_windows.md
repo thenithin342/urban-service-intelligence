@@ -34,6 +34,9 @@ pip install -r requirements.txt
 Outputs: `data/raw/nyc311_sample.csv`, `data/manifests/manifest_sample.json`,
 `data/processed/nyc311_clean/` (Parquet, `_SUCCESS`),
 `data/processed/etl_quality.json`.
+ETL checks the downloaded CSV against its manifest and preserves its UTC
+acquisition date on replay. Pass `--snapshot-date YYYY-MM-DD` when supplying
+an explicit observation date.
 
 ## 3. Member 1 analytics (Phase 3 tables used by the dashboard)
 
@@ -83,9 +86,8 @@ Expected outputs (contract `docs/data_contracts.md`):
 `artifacts/member2/resolution/predictions/closure_cohorts`, each with a sibling
 `.meta.json`. The demand contracts are
 `artifacts/member1/forecasts/tables/{demand_forecast,demand_metrics}`.
-When exporting to an isolated `--root`, put the same
-`src/modeling/demand.py` used for training at that path under the isolated
-root. The exporter compares its SHA-256 with the saved model manifest.
+Set `--root` to publish under an isolated data directory. The exporter checks
+the saved producer hash against the demand module in the running checkout.
 
 ## 6. Member 3 priorities
 

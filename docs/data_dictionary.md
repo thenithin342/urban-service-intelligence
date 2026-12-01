@@ -28,7 +28,9 @@ data/processed/nyc311_clean, partitioned by year/month):
   unresolved/negative_duration otherwise (never zero-filled)
 - created_day: date; created_week: date (Monday); weekday: string;
   month/year/hour: integers (all null when created_at null)
-- data_snapshot_date: date (pipeline run date, --snapshot-date override)
+- data_snapshot_date: UTC acquisition date from the verified download manifest.
+  Sample ETL accepts `--snapshot-date` and uses the run date for CSVs without
+  a corresponding manifest. Historical ETL keeps each day's acquisition date.
 - data_quality_flags: array<string> (invalid_created, invalid_closed,
   negative_duration, unresolved, missing_created, invalid_coords,
   missing_borough, missing_complaint, invalid_zip)
