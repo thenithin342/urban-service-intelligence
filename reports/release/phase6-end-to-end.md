@@ -71,3 +71,52 @@ Evidence: `artifacts/release/phase6-full-pytest.log`,
 `artifacts/release/saved-model-verification.log`,
 `artifacts/release/isolated-verification.log`, and
 `artifacts/release/isolated-output-parity.log`.
+
+## December 1 follow-up audit
+
+The rerun started from `742b01d` and used separate output directories. The
+live historical downloader verified 9,567 records for December 1, 2023, which
+historical ETL reconciled. The 91-day rebuild used the existing checksummed
+winter snapshot. Two live attempts to refresh the 100,000-row sample returned
+HTTP 503 after retries, including a run with smaller pages. The checksum-verified
+archived CSV passed sample ETL with 100,000 output rows. Every row retained the
+manifest's October 14, 2026 UTC acquisition date.
+
+### Confirmed bugs and fixes
+
+| Reproduction | Repair | Regression evidence |
+| --- | --- | --- |
+| Normal sample ETL passed no acquisition date to the cleaner, which defaulted to the run date. | Verify the matching CSV's SHA-256 and pass the manifest's UTC date. Keep the explicit date override. | Date-boundary, override and checksum-mismatch CLI tests passed. Replayed Parquet and the quality report agree with the archived manifest. |
+| Demand export with a data-only `--root` tried to hash a missing `src/modeling/demand.py` under that root. | Hash the loaded demand module. Resolve data and contract paths against `--root`. | The stale-producer test rejected a mismatched hash. Fresh training outputs published 147 forecasts and six metric rows to a data-only directory. |
+| A closure group without history produced `NaN` at zero smoothing because it divided by zero. | Use the global as-of rate when there is no group history, and keep the configured prior when there is no global history. Reject negative or non-finite smoothing values. | Strict fallback assertions passed. The real sample trained and exported all five models at zero smoothing. The sample retains its documented zero-embargo setting. |
+
+Ruff and whitespace checks passed. The focused fix batch passed 45 tests, and
+the local Member 1 to Member 3 handoff batch passed all ten tests.
+[Linux CI on the fixed code](https://github.com/thenithin342/urban-service-intelligence/actions/runs/46589553540)
+passed 292 tests. It skipped 37 artifact-dependent tests and deselected the
+100,000-row sample case. The local artifact tests and archived sample ETL
+covered those data paths.
+
+### Rebuild and readback
+
+- The winter rerun processed 799,439 records and reconciled all 91 daily counts.
+  It ran analytics and clustering, demand training and export, mining, closure
+  training and evaluation, and priority scoring. The cross-member flag and
+  Spark/Pandas checks passed.
+- Strict validation accepted all ten real contract tables. The rebuilt rows
+  matched the previous run, with a floating-point tolerance of `1e-9` and
+  mining runtimes excluded. Priorities included 612 scores and 114 backtest rows.
+- All five rebuilt closure models reloaded and matched saved probabilities and
+  metrics on 240,229 test records. The demand audit checked 14,994 held-out
+  predictions, five metric tables, 21 handoff rows, a retained Spark model and
+  24 saved benchmark trials. The separate annual study also passed a saved-model
+  audit covering 18,522 held-out predictions.
+- AppTest and Playwright rendered all eight dashboard pages with fixture
+  fallback disabled. The priority comparison showed four methods across two
+  matched windows and three methods across twelve observed windows. Playwright
+  also rendered Overview at a 390 px viewport.
+
+Run evidence is under `artifacts/release/` in `audit-fresh-winter.log`,
+`audit-output-parity.log`, `audit-member1-final.log`, `audit-saved-models.log`,
+`audit-zero-smoothing.log`, `audit-dashboard-smoke.log`, `audit-acquisition/`,
+and `audit-annual/member1-audit.log`.
