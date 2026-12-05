@@ -36,9 +36,8 @@ def forecast_results():
         return
     df = pd.DataFrame(data["overall"])
     pretty = {**MODELS, "mae": "MAE", "rmse": "RMSE", "wape": "WAPE (%)", "rows": "Rows"}
-    st.caption(
-        "Autumn test targets run September to November. Winter test targets run 15 to 29 February."
-    )
+    st.caption("Evaluation coverage: autumn test targets run September to November. "
+               "Winter test targets run 15 to 29 February.")
     test = df.query("split == 'test'").sort_values("mae")
     best = test.iloc[0]
     col1, col2, col3 = st.columns(3)

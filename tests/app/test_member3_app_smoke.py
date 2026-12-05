@@ -20,6 +20,7 @@ APP = str(REPO / "dashboard" / "app.py")
 VIEWS = sorted(
     p.name for p in (REPO / "dashboard" / "views").glob("*.py") if p.name != "__init__.py"
 )
+PIPELINE_VIEWS = [view for view in VIEWS if view != "comparisons.py"]
 
 
 def _texts(at: AppTest) -> str:
@@ -62,13 +63,34 @@ def test_page_runs_with_empty_root_and_fixtures(empty_root, view):
     assert "REAL:" not in text  # nothing real exists in an empty root
 
 
-@pytest.mark.parametrize("view", VIEWS)
+@pytest.mark.parametrize("view", PIPELINE_VIEWS)
 def test_page_shows_empty_states_without_any_data(empty_root, monkeypatch, view):
     monkeypatch.setenv("USI_DISABLE_FIXTURES", "1")
     at = run_page(view)
     text = _texts(at)
     assert "No data" in text or "not been produced" in text or "MISSING" in text
     assert "FIXTURE:" not in text
+
+
+def test_comparison_page_uses_published_receipts_with_empty_root(empty_root):
+    at = run_page("comparisons.py")
+    assert {str(metric.value) for metric in at.metric} == {"121.35", "Random Forest", "1,911"}
+    at.radio[0].set_value("Winter 2024").run()
+    assert not at.exception
+    assert {"54.15", "Weekday mean", "1,323"} <= {str(metric.value) for metric in at.metric}
+
+
+def test_comparison_page_reports_missing_receipts(empty_root, monkeypatch):
+    read_text = Path.read_text
+
+    def omit_receipts(path, *args, **kwargs):
+        if path.parent.name == "evidence" and path.parent.parent.name == "end_semester":
+            raise FileNotFoundError(path)
+        return read_text(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", omit_receipts)
+    at = run_page("comparisons.py")
+    assert "Experiment evidence is unavailable for annual." in _texts(at)
 
 
 def test_fixture_panels_are_labelled(empty_root):
