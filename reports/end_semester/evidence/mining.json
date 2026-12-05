@@ -1,0 +1,103 @@
+{
+  "baskets": 2460,
+  "categories": [
+    "Abandoned Vehicle",
+    "Blocked Driveway",
+    "Dirty Condition",
+    "HEAT/HOT WATER",
+    "Illegal Parking",
+    "Noise",
+    "Noise - Residential",
+    "Street Condition",
+    "Street Light Condition",
+    "Traffic Signal Condition",
+    "UNSANITARY CONDITION",
+    "Water System"
+  ],
+  "runs": [
+    {
+      "threshold": 0.6,
+      "run": 1,
+      "aclose_seconds": 39.94363030002569,
+      "reference_seconds": 0.5777662000036798,
+      "frequent": 690,
+      "closed": 551,
+      "parity": true
+    },
+    {
+      "threshold": 0.6,
+      "run": 2,
+      "reference_seconds": 0.3635243000171613,
+      "aclose_seconds": 39.27859129998251,
+      "frequent": 690,
+      "closed": 551,
+      "parity": true
+    },
+    {
+      "threshold": 0.6,
+      "run": 3,
+      "aclose_seconds": 34.567910699988715,
+      "reference_seconds": 0.3287244999955874,
+      "frequent": 690,
+      "closed": 551,
+      "parity": true
+    },
+    {
+      "threshold": 0.7,
+      "run": 1,
+      "aclose_seconds": 22.873882799991407,
+      "reference_seconds": 0.3241515999834519,
+      "frequent": 85,
+      "closed": 83,
+      "parity": true
+    },
+    {
+      "threshold": 0.7,
+      "run": 2,
+      "reference_seconds": 0.3094275000039488,
+      "aclose_seconds": 25.209417600010056,
+      "frequent": 85,
+      "closed": 83,
+      "parity": true
+    },
+    {
+      "threshold": 0.7,
+      "run": 3,
+      "aclose_seconds": 23.699874100013403,
+      "reference_seconds": 0.35267200000816956,
+      "frequent": 85,
+      "closed": 83,
+      "parity": true
+    },
+    {
+      "threshold": 0.8,
+      "run": 1,
+      "aclose_seconds": 9.211442899977555,
+      "reference_seconds": 0.1676173000014387,
+      "frequent": 5,
+      "closed": 5,
+      "parity": true
+    },
+    {
+      "threshold": 0.8,
+      "run": 2,
+      "reference_seconds": 0.1818253000092227,
+      "aclose_seconds": 7.367298500001198,
+      "frequent": 5,
+      "closed": 5,
+      "parity": true
+    },
+    {
+      "threshold": 0.8,
+      "run": 3,
+      "aclose_seconds": 6.917027399991639,
+      "reference_seconds": 0.18382629999541678,
+      "frequent": 5,
+      "closed": 5,
+      "parity": true
+    }
+  ],
+  "spark": "3.5.3",
+  "base_revision": "4eff2d47e30149430234f0e009c9b8a168984635",
+  "runner_sha256": "5d439b0c803e3f5bcf25d1b9b1a25f261b17a9d3be86cea19733e532ddf65874"
+}

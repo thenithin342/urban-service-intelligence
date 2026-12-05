@@ -1,4 +1,4 @@
-"""Urban Service Intelligence dashboard entry point (Member 3). ASCII only.
+"""Urban Service Intelligence dashboard entry point. ASCII only.
 
 Run: python -m streamlit run dashboard/app.py
 Pages live in dashboard/views/ and read small aggregate artifacts only,
@@ -22,17 +22,18 @@ st.set_page_config(page_title="Urban Service Intelligence", layout="wide")
 
 
 PAGES = {
-    "Analytics (Member 1 outputs)": [
+    "Analytics": [
         st.Page(str(VIEWS / "overview.py"), title="Overview", default=True),
         st.Page(str(VIEWS / "trends.py"), title="Trends"),
         st.Page(str(VIEWS / "hotspots.py"), title="Hotspots"),
         st.Page(str(VIEWS / "resolution.py"), title="Resolution"),
     ],
-    "Models (Members 1-2 outputs)": [
+    "Models": [
         st.Page(str(VIEWS / "patterns.py"), title="Pattern Explorer"),
         st.Page(str(VIEWS / "forecasts.py"), title="Forecasts and Closure"),
+        st.Page(str(VIEWS / "comparisons.py"), title="Experiment Results"),
     ],
-    "Decision support (Member 3)": [
+    "Decision support": [
         st.Page(str(VIEWS / "priorities.py"), title="Priorities"),
         st.Page(str(VIEWS / "status.py"), title="Output Status"),
     ],

@@ -1,0 +1,57 @@
+{
+  "base_revision": "4eff2d47e30149430234f0e009c9b8a168984635",
+  "source_replay": "git archive of the pinned base plus the three supplied runner scripts",
+  "replayed_task": "genetic forecast ensemble",
+  "replayed_test_rows": 1323,
+  "scripts_sha256": {
+    "run_end_semester.py": "b887e47f582414b7d9d873d497a04ecdb3ad042fd392c09eaaeb05a1d27ee9d5",
+    "run_report_checks.py": "5d439b0c803e3f5bcf25d1b9b1a25f261b17a9d3be86cea19733e532ddf65874",
+    "run_genetic_ensemble.py": "b40dfb834e4753eaf2d1dadecb62ca906b467fc1c8d3a1ed77e5a06d34e7322f"
+  },
+  "inputs_sha256": {
+    "data/processed/member1_history": {
+      "year=2023/month=12/part-00000-0a442dcb-cacf-4d14-924b-4935f6cd2a36.c000.snappy.parquet": "34eeec09ab5c4aa0c2cc3b0027f3f83ffee6e7afb748d8569a928f74340046e7",
+      "year=2023/month=12/part-00001-0a442dcb-cacf-4d14-924b-4935f6cd2a36.c000.snappy.parquet": "067c62e9f6761964a5f149fc44a87e81a1919353a48f414cbe1cd3184fb2a50d",
+      "year=2023/month=12/part-00002-0a442dcb-cacf-4d14-924b-4935f6cd2a36.c000.snappy.parquet": "f6b7eaf87b157ec3327ba801f6b2e67dd69cee1241b3f4636b7772e19db97263",
+      "year=2024/month=1/part-00000-0a442dcb-cacf-4d14-924b-4935f6cd2a36.c000.snappy.parquet": "2eaf5d830bb2732dc5302dfc0156942fab7baede35b50154687fee81269e33b1",
+      "year=2024/month=1/part-00001-0a442dcb-cacf-4d14-924b-4935f6cd2a36.c000.snappy.parquet": "5177dbb982d1474a836830b7e3102b13b9675eb3a8b71feeedfeb9d771572eb1",
+      "year=2024/month=1/part-00002-0a442dcb-cacf-4d14-924b-4935f6cd2a36.c000.snappy.parquet": "95b56687b5e5e4c6b4f25083f1aaedcd838f4593bdc4ac04ac55de7430cc97e8",
+      "year=2024/month=2/part-00000-0a442dcb-cacf-4d14-924b-4935f6cd2a36.c000.snappy.parquet": "a851de3470df13c453e554c8a8a26f49cc64a214c00f21e133b9ae39208a8ba3",
+      "year=2024/month=2/part-00001-0a442dcb-cacf-4d14-924b-4935f6cd2a36.c000.snappy.parquet": "6ab7f70c62066adf94644e10c82852c070bb344acbabe86bcef3b53ce0156507",
+      "year=2024/month=2/part-00002-0a442dcb-cacf-4d14-924b-4935f6cd2a36.c000.snappy.parquet": "b30547192b6368f3142662c57bd042897cc0bb20d6c40580b04f6a66d651ad80"
+    },
+    "artifacts/member1/demand_categories/features": {
+      "part-00000-9f3a56d8-863a-40de-8f22-e02e75433277-c000.snappy.parquet": "c19d4b627366c07ff7d2eef58f96f78a9d94654e9fd5f94c94bf29a762ee5e2a"
+    },
+    "artifacts/member1/demand_categories/predictions": {
+      "part-00000-9419692b-f5f4-4b93-882f-3cb96278ae66-c000.snappy.parquet": "f994247840db75c7ff3e929585ff8cea4d089321d84a8ac691eb02f68c2e6d9a",
+      "part-00001-9419692b-f5f4-4b93-882f-3cb96278ae66-c000.snappy.parquet": "729d207977404d399aa90ce4bc09d2da7c60f6b2ca7c035a4045686627bfa0d9",
+      "part-00002-9419692b-f5f4-4b93-882f-3cb96278ae66-c000.snappy.parquet": "776993f380bf5c4a086f2b44994fc6ac3a0f93c99e23a8772fb6d22087dc269f",
+      "part-00003-9419692b-f5f4-4b93-882f-3cb96278ae66-c000.snappy.parquet": "66becf1cbb5d28602aee044809864386a0c41c73515f4f9fa70f949ca785692a",
+      "part-00004-9419692b-f5f4-4b93-882f-3cb96278ae66-c000.snappy.parquet": "2fd7e364cd2c0dbca355161f58c63353dd42a2979b9328458ea64d1f133ade75",
+      "part-00005-9419692b-f5f4-4b93-882f-3cb96278ae66-c000.snappy.parquet": "dbdf5fa1d7108d601dd3bb7b6cee60e8ed0071e86d863e831da8a170e7320a28",
+      "part-00006-9419692b-f5f4-4b93-882f-3cb96278ae66-c000.snappy.parquet": "534af91debee01213a2a93e95d1c09b7efef12b9d12c5df8667499854a94a74a",
+      "part-00007-9419692b-f5f4-4b93-882f-3cb96278ae66-c000.snappy.parquet": "4a3f3082ab44e870f90c00aace827d4834211550fca98ae0c664d3edaceeb1bc",
+      "part-00008-9419692b-f5f4-4b93-882f-3cb96278ae66-c000.snappy.parquet": "ad5e78948860b2aef09dd994b04e15c5ae5a4472dd1c100deb6fa43accc677ce",
+      "part-00009-9419692b-f5f4-4b93-882f-3cb96278ae66-c000.snappy.parquet": "494b71f08b4c9d955f1283b97d64f73cafc7f4f0e2ad48e46a354c68f6f1d9db",
+      "part-00010-9419692b-f5f4-4b93-882f-3cb96278ae66-c000.snappy.parquet": "97fb5772e92ad3b68be23797459885e6bec2d8b77ef5ff514d1cad76f97bd6a5",
+      "part-00011-9419692b-f5f4-4b93-882f-3cb96278ae66-c000.snappy.parquet": "580c964edb9ee4f441ce012dda9d1296f654cd231546a7d101cce9947c4f7122"
+    },
+    "artifacts/member2/resolution/predictions/test_predictions": {
+      "part-00000.parquet": "7023919f7ac1903f6ae69fcae52958750ee14a9d8486c9fd729375c4ee654b52"
+    },
+    "artifacts/member1/analytics/tables/spatial_grid_cells": {
+      "part-00000-665abf01-b077-433d-a22a-81d490fe1efa-c000.snappy.parquet": "f4c3b30a3822d1539fb6166af499ff3669cb8570a8cc0e569fa4b37b8cca7145"
+    },
+    "artifacts/member2/mining/tables/baskets_week": {
+      "part-00000.parquet": "8e1d774610369ee2a210cb45f38b19dbf845b538c00fd52b3bfe70f3068b24d3"
+    }
+  },
+  "receipts_sha256": {
+    "forecasting": "b96c35dc12454c0ac50d55ce5e264a117e2a61ba29da1e4eeeca1c41bc83e88f",
+    "closure": "c3832d6a1b72d002a48144865e1e80faa352e84779483846aa10cd1b948e522f",
+    "clustering": "4a2e10d1f8855982df89b84b7856a6576830bdf4a8d19774fb6c7622e116b440",
+    "mining": "8642c68484f7e83ab0e61114531f024a27850b78919cb37e3d22494cd87c2521",
+    "genetic": "1ac3e602735e687ab7cd93baa8c9cd5991cb44659ab8aa95fbc619c8231e234e"
+  }
+}

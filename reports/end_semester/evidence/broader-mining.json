@@ -1,0 +1,89 @@
+{
+  "runs": [
+    {
+      "size": 12,
+      "support": 0.7,
+      "baskets": 2460,
+      "items": [
+        "Abandoned Vehicle",
+        "Blocked Driveway",
+        "Dirty Condition",
+        "HEAT/HOT WATER",
+        "Illegal Parking",
+        "Noise",
+        "Noise - Residential",
+        "Street Condition",
+        "Street Light Condition",
+        "Traffic Signal Condition",
+        "UNSANITARY CONDITION",
+        "Water System"
+      ],
+      "frequent": 85,
+      "closed": 83,
+      "candidate_rows": 125,
+      "aclose_seconds": 31.235876100021414,
+      "reference_seconds": 0.7670318000018597,
+      "parity": true
+    },
+    {
+      "size": 16,
+      "support": 0.7,
+      "baskets": 2460,
+      "items": [
+        "Abandoned Vehicle",
+        "Blocked Driveway",
+        "Dirty Condition",
+        "General Construction/Plumbing",
+        "HEAT/HOT WATER",
+        "Illegal Dumping",
+        "Illegal Parking",
+        "Noise",
+        "Noise - Residential",
+        "Noise - Street/Sidewalk",
+        "PLUMBING",
+        "Street Condition",
+        "Street Light Condition",
+        "Traffic Signal Condition",
+        "UNSANITARY CONDITION",
+        "Water System"
+      ],
+      "frequent": 89,
+      "closed": 87,
+      "candidate_rows": 142,
+      "aclose_seconds": 29.65123969997512,
+      "reference_seconds": 0.43584419996477664,
+      "parity": true
+    },
+    {
+      "size": 16,
+      "support": 0.6,
+      "baskets": 2460,
+      "items": [
+        "Abandoned Vehicle",
+        "Blocked Driveway",
+        "Dirty Condition",
+        "General Construction/Plumbing",
+        "HEAT/HOT WATER",
+        "Illegal Dumping",
+        "Illegal Parking",
+        "Noise",
+        "Noise - Residential",
+        "Noise - Street/Sidewalk",
+        "PLUMBING",
+        "Street Condition",
+        "Street Light Condition",
+        "Traffic Signal Condition",
+        "UNSANITARY CONDITION",
+        "Water System"
+      ],
+      "frequent": 1084,
+      "closed": 870,
+      "candidate_rows": 1152,
+      "aclose_seconds": 58.5935169000295,
+      "reference_seconds": 0.5630269999965094,
+      "parity": true
+    }
+  ],
+  "spark": "3.5.3",
+  "runner_sha256": "5221286ace35ebd5602575652724f0bc7af4797e6290ea98c5367eea2696387e"
+}

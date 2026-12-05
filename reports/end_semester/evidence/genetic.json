@@ -1,0 +1,171 @@
+{
+  "spark": "3.5.3",
+  "models": [
+    "seasonal_naive",
+    "weekday_mean",
+    "lr_scaled"
+  ],
+  "seed": 42,
+  "weights": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "trace": [
+    {
+      "generation": 1,
+      "cuts": [
+        20,
+        20
+      ],
+      "mae": 54.72363945578231,
+      "candidates_evaluated": 12
+    },
+    {
+      "generation": 2,
+      "cuts": [
+        20,
+        20
+      ],
+      "mae": 54.72363945578231,
+      "candidates_evaluated": 22
+    },
+    {
+      "generation": 3,
+      "cuts": [
+        20,
+        20
+      ],
+      "mae": 54.72363945578231,
+      "candidates_evaluated": 28
+    },
+    {
+      "generation": 4,
+      "cuts": [
+        20,
+        20
+      ],
+      "mae": 54.72363945578231,
+      "candidates_evaluated": 30
+    },
+    {
+      "generation": 5,
+      "cuts": [
+        20,
+        20
+      ],
+      "mae": 54.72363945578231,
+      "candidates_evaluated": 31
+    },
+    {
+      "generation": 6,
+      "cuts": [
+        20,
+        20
+      ],
+      "mae": 54.72363945578231,
+      "candidates_evaluated": 31
+    },
+    {
+      "generation": 7,
+      "cuts": [
+        20,
+        20
+      ],
+      "mae": 54.72363945578231,
+      "candidates_evaluated": 31
+    },
+    {
+      "generation": 8,
+      "cuts": [
+        20,
+        20
+      ],
+      "mae": 54.72363945578231,
+      "candidates_evaluated": 31
+    },
+    {
+      "generation": 9,
+      "cuts": [
+        20,
+        20
+      ],
+      "mae": 54.72363945578231,
+      "candidates_evaluated": 31
+    },
+    {
+      "generation": 10,
+      "cuts": [
+        20,
+        20
+      ],
+      "mae": 54.72363945578231,
+      "candidates_evaluated": 31
+    }
+  ],
+  "grid_size": 231,
+  "grid_validation_best": {
+    "rows": 1176,
+    "mae": 54.72363945578231,
+    "wape": 0.09832531462420036
+  },
+  "grid_best_weights": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "validation": {
+    "seasonal_naive": {
+      "rows": 1176,
+      "mae": 54.72363945578231,
+      "wape": 0.09832531462420036
+    },
+    "lr_scaled": {
+      "rows": 1176,
+      "mae": 108.87029601008,
+      "wape": 0.19561392873130334
+    },
+    "genetic": {
+      "rows": 1176,
+      "mae": 54.72363945578231,
+      "wape": 0.09832531462420036
+    },
+    "equal": {
+      "rows": 1176,
+      "mae": 79.46502738898995,
+      "wape": 0.14277968163934934
+    },
+    "weekday_mean": {
+      "rows": 1176,
+      "mae": 89.38180272108843,
+      "wape": 0.16059775924316017
+    }
+  },
+  "test": {
+    "seasonal_naive": {
+      "rows": 1323,
+      "mae": 72.71806500377929,
+      "wape": 0.13581205461506318
+    },
+    "lr_scaled": {
+      "rows": 1323,
+      "mae": 61.19434584299171,
+      "wape": 0.11428975508808603
+    },
+    "genetic": {
+      "rows": 1323,
+      "mae": 72.71806500377929,
+      "wape": 0.13581205461506318
+    },
+    "equal": {
+      "rows": 1323,
+      "mae": 51.224586232581416,
+      "wape": 0.09566971154542955
+    },
+    "weekday_mean": {
+      "rows": 1323,
+      "mae": 54.14965986394558,
+      "wape": 0.1011327317695687
+    }
+  }
+}

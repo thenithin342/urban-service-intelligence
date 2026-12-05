@@ -1,0 +1,433 @@
+{
+  "selected_depth": 5,
+  "validation_depth_mae": {
+    "3": 111.21429434967686,
+    "5": 94.97395105421485,
+    "8": 101.6116390772413
+  },
+  "overall": [
+    {
+      "model": "decision_tree",
+      "split": "test",
+      "rows": 1323,
+      "mae": 89.47242261660463,
+      "rmse": 165.5060984322856,
+      "wape": 0.16710336759258915
+    },
+    {
+      "model": "decision_tree",
+      "split": "validation",
+      "rows": 1176,
+      "mae": 94.97395105421485,
+      "rmse": 147.95255543810546,
+      "wape": 0.17064551465102445
+    },
+    {
+      "model": "random_forest",
+      "split": "test",
+      "rows": 1323,
+      "mae": 71.614127261643,
+      "rmse": 129.17936985746417,
+      "wape": 0.13375028285423798
+    },
+    {
+      "model": "random_forest",
+      "split": "validation",
+      "rows": 1176,
+      "mae": 92.21925162683478,
+      "rmse": 144.23788814447445,
+      "wape": 0.16569597747502746
+    },
+    {
+      "model": "seasonal_naive",
+      "split": "test",
+      "rows": 1323,
+      "mae": 72.71806500377929,
+      "rmse": 117.94478383234143,
+      "wape": 0.13581205461506318
+    },
+    {
+      "model": "seasonal_naive",
+      "split": "validation",
+      "rows": 1176,
+      "mae": 54.72363945578231,
+      "rmse": 96.25929145010466,
+      "wape": 0.09832531462420036
+    },
+    {
+      "model": "weekday_mean",
+      "split": "test",
+      "rows": 1323,
+      "mae": 54.14965986394558,
+      "rmse": 103.160534144549,
+      "wape": 0.1011327317695687
+    },
+    {
+      "model": "weekday_mean",
+      "split": "validation",
+      "rows": 1176,
+      "mae": 89.38180272108843,
+      "rmse": 142.12910655253472,
+      "wape": 0.16059775924316017
+    }
+  ],
+  "horizon": [
+    {
+      "model": "decision_tree",
+      "horizon_days": 1,
+      "rows": 189,
+      "mae": 96.57511179746028,
+      "rmse": 186.17186252827818,
+      "wape": 0.18071260672567416
+    },
+    {
+      "model": "decision_tree",
+      "horizon_days": 2,
+      "rows": 189,
+      "mae": 97.5233689214044,
+      "rmse": 184.11968087110836,
+      "wape": 0.1852602895322783
+    },
+    {
+      "model": "decision_tree",
+      "horizon_days": 3,
+      "rows": 189,
+      "mae": 95.97314427491906,
+      "rmse": 174.82911555262103,
+      "wape": 0.18377463747400968
+    },
+    {
+      "model": "decision_tree",
+      "horizon_days": 4,
+      "rows": 189,
+      "mae": 84.11950310360254,
+      "rmse": 153.07147134969722,
+      "wape": 0.1571969594670735
+    },
+    {
+      "model": "decision_tree",
+      "horizon_days": 5,
+      "rows": 189,
+      "mae": 80.86809306578203,
+      "rmse": 137.99009281363016,
+      "wape": 0.14947014414388346
+    },
+    {
+      "model": "decision_tree",
+      "horizon_days": 6,
+      "rows": 189,
+      "mae": 82.89322602318836,
+      "rmse": 149.96664193229682,
+      "wape": 0.1524988778630502
+    },
+    {
+      "model": "decision_tree",
+      "horizon_days": 7,
+      "rows": 189,
+      "mae": 88.35451112987421,
+      "rmse": 166.30846837542296,
+      "wape": 0.1620460024992113
+    },
+    {
+      "model": "random_forest",
+      "horizon_days": 1,
+      "rows": 189,
+      "mae": 75.56315534963949,
+      "rmse": 145.95142443394346,
+      "wape": 0.1413947602182276
+    },
+    {
+      "model": "random_forest",
+      "horizon_days": 2,
+      "rows": 189,
+      "mae": 78.67284780329322,
+      "rmse": 145.01865694602589,
+      "wape": 0.14945089288407531
+    },
+    {
+      "model": "random_forest",
+      "horizon_days": 3,
+      "rows": 189,
+      "mae": 79.24487149198787,
+      "rmse": 142.1467469660588,
+      "wape": 0.15174242378052832
+    },
+    {
+      "model": "random_forest",
+      "horizon_days": 4,
+      "rows": 189,
+      "mae": 69.01417531732334,
+      "rmse": 119.1346564177914,
+      "wape": 0.12896912273303912
+    },
+    {
+      "model": "random_forest",
+      "horizon_days": 5,
+      "rows": 189,
+      "mae": 64.65189148420754,
+      "rmse": 110.89840266390695,
+      "wape": 0.11949740834692901
+    },
+    {
+      "model": "random_forest",
+      "horizon_days": 6,
+      "rows": 189,
+      "mae": 65.510304728295,
+      "rmse": 113.22480799479038,
+      "wape": 0.12051947353016289
+    },
+    {
+      "model": "random_forest",
+      "horizon_days": 7,
+      "rows": 189,
+      "mae": 68.6416446567537,
+      "rmse": 122.31868675306018,
+      "wape": 0.12589175107593764
+    },
+    {
+      "model": "seasonal_naive",
+      "horizon_days": 1,
+      "rows": 189,
+      "mae": 77.53968253968254,
+      "rmse": 127.81747485499343,
+      "wape": 0.14509326363312344
+    },
+    {
+      "model": "seasonal_naive",
+      "horizon_days": 2,
+      "rows": 189,
+      "mae": 75.39153439153439,
+      "rmse": 124.69724181553542,
+      "wape": 0.14321754512925663
+    },
+    {
+      "model": "seasonal_naive",
+      "horizon_days": 3,
+      "rows": 189,
+      "mae": 73.8941798941799,
+      "rmse": 123.2542002675685,
+      "wape": 0.1414966262081822
+    },
+    {
+      "model": "seasonal_naive",
+      "horizon_days": 4,
+      "rows": 189,
+      "mae": 72.06878306878306,
+      "rmse": 113.1950370030259,
+      "wape": 0.13467737151219125
+    },
+    {
+      "model": "seasonal_naive",
+      "horizon_days": 5,
+      "rows": 189,
+      "mae": 73.39153439153439,
+      "rmse": 117.32086423643999,
+      "wape": 0.13565106840741284
+    },
+    {
+      "model": "seasonal_naive",
+      "horizon_days": 6,
+      "rows": 189,
+      "mae": 70.84126984126983,
+      "rmse": 112.38743928009262,
+      "wape": 0.13032686355052855
+    },
+    {
+      "model": "seasonal_naive",
+      "horizon_days": 7,
+      "rows": 189,
+      "mae": 65.8994708994709,
+      "rmse": 105.31029987261103,
+      "wape": 0.12086248556539966
+    },
+    {
+      "model": "weekday_mean",
+      "horizon_days": 1,
+      "rows": 189,
+      "mae": 67.44708994708995,
+      "rmse": 130.95888475912773,
+      "wape": 0.12620787295552652
+    },
+    {
+      "model": "weekday_mean",
+      "horizon_days": 2,
+      "rows": 189,
+      "mae": 58.439153439153436,
+      "rmse": 113.94072184797714,
+      "wape": 0.11101395087042175
+    },
+    {
+      "model": "weekday_mean",
+      "horizon_days": 3,
+      "rows": 189,
+      "mae": 57.70238095238095,
+      "rmse": 112.95050743413962,
+      "wape": 0.11049168203278556
+    },
+    {
+      "model": "weekday_mean",
+      "horizon_days": 4,
+      "rows": 189,
+      "mae": 51.216931216931215,
+      "rmse": 99.60326724842336,
+      "wape": 0.09571081097114834
+    },
+    {
+      "model": "weekday_mean",
+      "horizon_days": 5,
+      "rows": 189,
+      "mae": 53.76587301587302,
+      "rmse": 102.62963315012433,
+      "wape": 0.09937655860349127
+    },
+    {
+      "model": "weekday_mean",
+      "horizon_days": 6,
+      "rows": 189,
+      "mae": 45.66269841269841,
+      "rmse": 75.82383291265444,
+      "wape": 0.0840057819222458
+    },
+    {
+      "model": "weekday_mean",
+      "horizon_days": 7,
+      "rows": 189,
+      "mae": 44.81349206349206,
+      "rmse": 73.4930597270404,
+      "wape": 0.08218988656102318
+    }
+  ],
+  "category": [
+    {
+      "model": "decision_tree",
+      "complaint_type": "ALL",
+      "rows": 378,
+      "mae": 171.98151240011597,
+      "rmse": 246.53614879243597,
+      "wape": 0.12702505893584137
+    },
+    {
+      "model": "decision_tree",
+      "complaint_type": "HEAT/HOT WATER",
+      "rows": 315,
+      "mae": 91.62636474981562,
+      "rmse": 186.22489359845923,
+      "wape": 0.42105861520113097
+    },
+    {
+      "model": "decision_tree",
+      "complaint_type": "Illegal Parking",
+      "rows": 315,
+      "mae": 51.075031743669896,
+      "rmse": 77.09596498656124,
+      "wape": 0.20285758415402871
+    },
+    {
+      "model": "decision_tree",
+      "complaint_type": "Noise - Residential",
+      "rows": 315,
+      "mae": 26.704963616113737,
+      "rmse": 38.573853710924894,
+      "wape": 0.1725976350912189
+    },
+    {
+      "model": "random_forest",
+      "complaint_type": "ALL",
+      "rows": 378,
+      "mae": 142.55648773157074,
+      "rmse": 209.94667905918877,
+      "wape": 0.10529181888841856
+    },
+    {
+      "model": "random_forest",
+      "complaint_type": "HEAT/HOT WATER",
+      "rows": 315,
+      "mae": 76.05876484639782,
+      "rmse": 118.39585104326235,
+      "wape": 0.3495194673233739
+    },
+    {
+      "model": "random_forest",
+      "complaint_type": "Illegal Parking",
+      "rows": 315,
+      "mae": 29.75644179444504,
+      "rmse": 46.42120877996324,
+      "wape": 0.11818533810679847
+    },
+    {
+      "model": "random_forest",
+      "complaint_type": "Noise - Residential",
+      "rows": 315,
+      "mae": 23.89634258017212,
+      "rmse": 31.95409958065724,
+      "wape": 0.15444515394054367
+    },
+    {
+      "model": "seasonal_naive",
+      "complaint_type": "ALL",
+      "rows": 378,
+      "mae": 137.52116402116403,
+      "rmse": 191.35714828837254,
+      "wape": 0.10157274302875643
+    },
+    {
+      "model": "seasonal_naive",
+      "complaint_type": "HEAT/HOT WATER",
+      "rows": 315,
+      "mae": 69.76507936507936,
+      "rmse": 93.60555539069249,
+      "wape": 0.32059754620917036
+    },
+    {
+      "model": "seasonal_naive",
+      "complaint_type": "Illegal Parking",
+      "rows": 315,
+      "mae": 48.682539682539684,
+      "rmse": 69.08524754657414,
+      "wape": 0.19335518850081956
+    },
+    {
+      "model": "seasonal_naive",
+      "complaint_type": "Noise - Residential",
+      "rows": 315,
+      "mae": 21.942857142857143,
+      "rmse": 30.825983680026656,
+      "wape": 0.14181952480610613
+    },
+    {
+      "model": "weekday_mean",
+      "complaint_type": "ALL",
+      "rows": 378,
+      "mae": 111.40079365079364,
+      "rmse": 175.81667057887074,
+      "wape": 0.08228031130503086
+    },
+    {
+      "model": "weekday_mean",
+      "complaint_type": "HEAT/HOT WATER",
+      "rows": 315,
+      "mae": 39.65079365079365,
+      "rmse": 61.332935428315906,
+      "wape": 0.18221074591156433
+    },
+    {
+      "model": "weekday_mean",
+      "complaint_type": "Illegal Parking",
+      "rows": 315,
+      "mae": 38.276984126984125,
+      "rmse": 57.215113790254286,
+      "wape": 0.15202685663850712
+    },
+    {
+      "model": "weekday_mean",
+      "complaint_type": "Noise - Residential",
+      "rows": 315,
+      "mae": 15.81984126984127,
+      "rmse": 23.826501684881954,
+      "wape": 0.10224568098814067
+    }
+  ],
+  "spark": "3.5.3",
+  "base_revision": "4eff2d47e30149430234f0e009c9b8a168984635",
+  "runner_sha256": "5d439b0c803e3f5bcf25d1b9b1a25f261b17a9d3be86cea19733e532ddf65874"
+}
